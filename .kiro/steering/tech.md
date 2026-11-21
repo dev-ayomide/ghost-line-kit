@@ -30,6 +30,7 @@ inclusion: always
 - Approved dependency (2026-11-19): `zod` (same range as `kit`) for `apps/oja-ghost`, used for tool input schemas only.
 - Approved dependency (2026-11-21): `zod` (same range as `kit`) for `apps/blackout-line`, used for tool input schemas and the NWS response shape only.
 - Approved kit-core amendment (2026-11-19): export `isSubscribed(store, phoneNumber)` from the kit public API so apps can respect STOP.
+- Approved kit-core amendments (2026-11-21, Blackout Line K1 and K2): (K1) export `hasStopped(store, phoneNumber)` and make `STOP` from a number with no user record write `{ subscribed: false }`; (K2) add an optional `errorCopy` to `MessageProcessorConfig`, with defaults unchanged. Each needs a kit test and must not change behaviour for existing apps.
 
 ## Testing
 - `pnpm test` runs everything. `pnpm test:pbt` runs only the property tests, with more runs.

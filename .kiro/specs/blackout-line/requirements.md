@@ -18,12 +18,12 @@ Decisions already made, and binding on this spec:
 
 Facts about the current kit that shape these requirements:
 
-- `MessageProcessor` handles `STOP`, `DELETE`, `START` and `MORE` before the app sees a message. It does not handle `HELP`. Its default copy tells people to "Send HELP for options". In this app `HELP` means "I need help" (Requirement 7), so every kit text that names `HELP` must be replaced with `MENU` through `copy` and `nextStep` (Requirement 10.8, Open Question 3).
+- `MessageProcessor` handles `STOP`, `DELETE`, `START` and `MORE` before the app sees a message. It does not handle `HELP`. Its default copy tells people to "Send HELP for options". In this app `HELP` means "I need help" (Requirement 7), so every kit text that names `HELP` must be replaced with `MENU` through `copy` and `nextStep` (Requirement 10.8, D3).
 - `isSubscribed(store, phone)` is exported by the kit. It is `false` for a number that never wrote to the service, so the app can tell which family members have written in and not stopped.
 - The kit has no scheduler and no list or scan operation on `Store`. The app keeps its own index keys, and `eraseUserData` deletes by those keys.
 - The kit rate limiter has an `outbound` direction that the app can use per recipient.
-- `Tool.inputSchema` is a `z.ZodType` and the kit does not export `zod`. `zod` is not yet approved for this app (Open Question 2).
-- NWS does not look up ZIP codes. Its active-alerts endpoint takes a point (`?point=lat,lon`), a state or a zone. The app therefore needs a ZIP-to-point lookup (Open Question 4).
+- `Tool.inputSchema` is a `z.ZodType` and the kit does not export `zod`. `zod` is approved for this app (D2).
+- NWS does not look up ZIP codes. Its active-alerts endpoint takes a point (`?point=lat,lon`), a state or a zone. The app therefore needs a ZIP-to-point lookup. D4 picks a demo table of about 100 ZIPs behind an injectable `locateZip`.
 - Replies use the plain letter set GSM-7, so a reply that carries any other character drops from 160 to 70 characters per SMS.
 
 The alert summariser, the shelter finder, the ZIP and phone validators, the command parser and the check-in planner are pure functions. The two properties you named are verified with fast-check. These tests are required. Other tests are optional unless marked required.
@@ -58,14 +58,14 @@ The alert summariser, the shelter finder, the ZIP and phone validators, the comm
 
 #### Acceptance Criteria
 
-1. THE Blackout_Line source SHALL import only from `@ghostline/kit`, relative files inside `apps/blackout-line`, and `zod` once approved (Open Question 2). It SHALL NOT import `kit/src/...` paths.
+1. THE Blackout_Line source SHALL import only from `@ghostline/kit`, relative files inside `apps/blackout-line`, and `zod` (D2). It SHALL NOT import `kit/src/...` paths.
 2. THE Blackout_Line SHALL NOT call a model SDK, an `@aws-sdk/*` package, a telco SDK or `fetch` directly. Model, store and channel access go through kit interfaces, and the NWS call goes through the injected `fetchAlerts`.
 3. THE Blackout_Line SHALL export `createBlackoutLine(deps?)` that returns an object with `id` (`'blackout-line'`), `name` (`'Blackout Line'`), `tools`, `intentNames`, `copy`, `buildToolCall`, `eraseUserData`, `llm` and `nextStep`, with types compatible with `HandsetApp`.
 4. THE factory SHALL default `store` to `MemoryStore` and `clock` to `SystemClock`. WHEN `sms` is missing, THE check-in and invitation tools SHALL reply that family messages are unavailable and SHALL send nothing.
-5. THE `fetchAlerts` dependency SHALL have the type `(point: { lat: number; lon: number }, opts: { userAgent: string; signal?: AbortSignal }) => Promise<unknown>`. A production wiring that calls `api.weather.gov` is outside this spec (Open Question 6).
+5. THE `fetchAlerts` dependency SHALL have the type `(point: { lat: number; lon: number }, opts: { userAgent: string; signal?: AbortSignal }) => Promise<unknown>`. A production wiring that calls `api.weather.gov` is outside this spec (D6).
 6. THE Blackout_Line SHALL keep every user-visible string, number, limit, intent name, code, fixture name and the User-Agent in the App_Config.
 7. THE App_Config SHALL set the USSD code to `*385#` and the short code to `38500`, and SHALL accept `MENU` as the USSD opening text and `ALERTS` as the first SMS.
-8. THE Blackout_Line SHALL add no dependency without approval. `zod` is requested in Open Question 2.
+8. THE Blackout_Line SHALL add no dependency except `zod` (approved, D2), used only for tool input schemas and the NWS response shape. It SHALL NOT add another without approval.
 9. THE Blackout_Line SHALL read no environment variable and hold no secret.
 
 ### Requirement 2: Official Alerts by ZIP, Action First
@@ -84,11 +84,12 @@ The alert summariser, the shelter finder, the ZIP and phone validators, the comm
 8. THE summariser SHALL be a pure function `summariseAlert(alert, ctx, budget)` that never throws, for any input including missing fields, empty strings, very long text, control characters, emoji and right-to-left text.
 9. EVERY reply that carries an Alert_Summary SHALL end with the Official_Line. This line is placed with the Source_Line and is dropped only after the context, never before the Action_Text or Source_Line.
 10. WHEN there is no active Alert for the ZIP, THE Blackout_Line SHALL say so, name the source and the time of the check, say that this is not a guarantee of safety, and include the Official_Line.
-11. WHEN the ZIP is not recognised by `locateZip`, THE Blackout_Line SHALL reply `ZIP not found. Send a 5-digit US ZIP, for example 77002.` and the Official_Line.
+11. WHEN the ZIP is not recognised by `locateZip`, THE Blackout_Line SHALL reply a short reply that the ZIP is not covered by this line yet (the demo coverage is limited), asks the Person to check the ZIP is 5 digits, tells them to use local radio or local officials, and includes the Official_Line. It SHALL NOT say there are no alerts.
 12. WHEN `fetchAlerts` fails, times out after the App_Config time limit (default 8 seconds) or returns data that does not match the expected shape, THE Blackout_Line SHALL NOT say there are no alerts. It SHALL say that alerts could not be checked, tell the Person to listen to local radio or call local officials, give the retry word, and include the Official_Line.
 13. THE Blackout_Line SHALL validate the NWS response with a schema and SHALL ignore unknown fields. A feature that fails validation is skipped and counted. A response where every feature fails is treated as the failure in 12.
 14. THE Blackout_Line SHALL cache a successful result per ZIP in the store for the App_Config time (default 2 minutes) to limit calls to NWS. IF a fetch fails and a cached result is at most 15 minutes old (App_Config), THEN THE reply SHALL show it and state its age. Older data SHALL NOT be shown.
 15. THE Blackout_Line SHALL save the Person's last ZIP so that `SHELTER` can use it (Requirement 5.2). The ZIP record SHALL be erased by DELETE (Requirement 9).
+16. THE default `locateZip` SHALL read a bundled table of about 100 ZIPs in the App_Config area (D4), each with a point rounded to 2 decimals, spread over several states and including the demo ZIPs, the shelter areas and the simulation ZIP. The table SHALL be labelled in code and README as demo coverage, not full US coverage. `locateZip` SHALL be an injected dependency with this table as the default, and the tools SHALL NOT read the table directly.
 
 ### Requirement 3: Demo Mode and Fixtures
 
@@ -97,7 +98,7 @@ The alert summariser, the shelter finder, the ZIP and phone validators, the comm
 #### Acceptance Criteria
 
 1. WHEN `deps.demo` is `true`, THE Blackout_Line SHALL answer ZIP requests from stored fixtures in the NWS response shape under `apps/blackout-line/src/fixtures/`, and SHALL NOT call `fetchAlerts`.
-2. THE fixtures SHALL cover at least: one demo ZIP with two Alerts (one with an instruction, one without), and one demo ZIP with none. Any other ZIP in Demo_Mode gets the no-alert reply with the demo label.
+2. THE fixtures SHALL cover at least: one demo ZIP with two Alerts (one with an instruction, one without), and one demo ZIP with none. Both ZIPs are in the demo ZIP table. Any other ZIP in the table gets the no-alert reply with the demo label.
 3. THE fixtures SHALL be fictional. They SHALL NOT copy a real alert's text for a real place and time.
 4. IN Demo_Mode, THE Source_Line SHALL be `Source: DEMO data, not live NWS.` and every reply SHALL start or end with the word `DEMO`, in plain capitals, so a demo is never read as a live alert.
 5. THE tests SHALL use a fake `fetchAlerts` that records its calls, so a test can assert that the network function was or was not called. No test SHALL call a real network.
@@ -128,13 +129,13 @@ The alert summariser, the shelter finder, the ZIP and phone validators, the comm
 5. THE shelter reply SHALL start with the action (`Go to <name>, <address>.`), then the label `DEMO shelter list, not real. Do not travel to it.`, then the Official_Line, and SHALL suggest calling 211 or local officials for real shelters. The number is in the App_Config.
 6. WHEN the nearest Shelter is farther than the App_Config limit (default 50 miles), THE reply SHALL say no demo shelter is near, with the same label and Official_Line.
 7. THE Blackout_Line SHALL NOT present the Demo_Shelter_List as an official source in any channel, and SHALL NOT claim a Shelter is open.
-8. THE Demo_Shelter_List SHALL be replaceable by an injected provider without a change to the tools, so a real open dataset can be added later (Open Question 6).
+8. THE Demo_Shelter_List SHALL be replaceable by an injected provider without a change to the tools, so a real open dataset can be added later (D6).
 
 ### Requirement 6: Family List, Consent and Invitations
 
 **User Story:** As a person, I want my family to get my check-ins, and as a family member, I do not want messages from a stranger who typed my number.
 
-The consent and abuse design below is a proposal. It is Open Question 1 and needs your approval before design starts. Numbers are App_Config defaults.
+The consent and abuse design below is approved (D1). The numbers are App_Config defaults.
 
 #### Acceptance Criteria
 
@@ -159,7 +160,7 @@ The consent and abuse design below is a proposal. It is Open Question 1 and need
 
 #### Acceptance Criteria
 
-1. WHEN a Person sends `OK`, THE Blackout_Line SHALL send an "I'm OK" message to every Eligible_Member. WHEN a Person sends `HELP`, THE Blackout_Line SHALL send an "I need help" message to every Eligible_Member. `HELP` SHALL NOT mean "show help" in this app (Open Question 3).
+1. WHEN a Person sends `OK`, THE Blackout_Line SHALL send an "I'm OK" message to every Eligible_Member. WHEN a Person sends `HELP`, THE Blackout_Line SHALL send an "I need help" message to every Eligible_Member. `HELP` SHALL NOT mean "show help" in this app (D3).
 2. THE check-in planner SHALL be a pure function `planCheckIn(list, subscribedNumbers)` that returns the recipients: the confirmed, subscribed members, each number exactly once, in list order. Pending, declined, removed, unsubscribed, duplicate and own numbers SHALL NOT appear.
 3. EACH Eligible_Member SHALL receive exactly one message for one Check_In. Duplicate entries for the same number, a repeated delivery of the same inbound message (same message id), and a retry after a failed send SHALL NOT produce a second message to a member who already received one.
 4. THE Blackout_Line SHALL store a Check_In record keyed by the inbound message id, with one status per recipient: `queued`, `sent` or `failed`. It SHALL send to a recipient only while its status is not `sent`. It SHALL write `sent` after the channel returns ok, and SHALL retry a failed send up to 3 times within the same request.
@@ -241,18 +242,19 @@ The consent and abuse design below is a proposal. It is Open Question 1 and need
 8. THE tests SHALL NOT call the network. A test SHALL assert that the fake `fetchAlerts` is not called in Demo_Mode or Simulation.
 9. THE project MAY include a scripted walkthrough (ZIP, SHELTER, FAMILY ADD, YES from the member, OK, SIMULATE) and a `HandsetApp` shape check. These are **optional**.
 
-## Open Questions for the Owner
+## Decisions (owner, approved)
 
-1. **Consent and abuse design for family messages (needs your approval).** Family check-ins message third parties, so I propose the following. Please approve, change or reject each part.
-   - **Opt-in by reply.** A number is `pending` until it replies `YES` to one Invitation. Nothing else goes to a `pending` number. No Check_In reaches anyone who has not said yes (Requirement 6.3 to 6.5).
-   - **Easy exit.** `NO` blocks the number for every Person. `STOP` stops everything (kit). Any Person can remove a member. A member's `DELETE` removes the number from all lists (Requirements 6.5, 6.10, 6.11 and 9.4).
-   - **Caps.** 5 family members per Person. 5 Invitations per Person per day. 2 Invitations per recipient per day from all Persons. Invitations expire after 7 days and cannot repeat to the same number from the same Person for 7 days (Requirements 6.2, 6.6 and 6.8).
-   - **Rate limits.** 3 `OK` and 6 `HELP` Check_Ins per Person per hour, plus the kit's outbound limit per recipient. `HELP` has the higher cap because blocking an urgent message is worse than a few extra messages (Requirement 7.10).
-   - **Privacy.** The Invitation and the Check_In carry no location and no alert text. Lists show only the last 4 digits (Requirements 6.9, 6.10 and 7.7).
-   - **Open sub-questions.** (a) Should `NO` block globally (proposed) or only for that Person? (b) After a member's `DELETE`, should the block record also go (proposed, because DELETE means erase), which lets a Person invite the number again after 7 days? (c) Should the Invitation name the asker by label (proposed, with last 4 digits as the fallback) or only by last 4 digits? (d) Are the numbers 5, 5, 2, 7 days, 3 and 6 right?
-   - **Broadcast rule.** `security.md` says a broadcast needs a human approval gate. I treat a Check_In as not a broadcast: the Person sends it, it goes to at most 5 people who opted in, and nothing is pushed on a timer. Please confirm. A proactive alert push to many people would be a broadcast and belongs to Night Shift with its approval gate (this spec has none).
-2. **`zod` for this app.** `Tool.inputSchema` needs `zod`, and NWS responses should be validated at the boundary. `zod` is not in `apps/blackout-line/package.json` and is approved only for `kit`, `phantom-handset` and `apps/oja-ghost`. May I add `zod` (same range as `kit`) to `apps/blackout-line`, used for tool input schemas and the NWS response shape only? I add nothing until you say yes.
-3. **`HELP` means "I need help".** The kit's default replies say "Send HELP for options", and the handset stand-in may route `HELP` to a help page. In this app `HELP` is a check-in, so all such text becomes `MENU`. Do you agree? An alternative is a two-step `HELP` (`Send HELP again to confirm`), which is safer against a mistaken send and slower in a real emergency. I propose one step on SMS and a confirm on USSD.
-4. **ZIP to point data.** NWS cannot look up a ZIP. Options: (a) a bundled table of the US ZIP centroids from the public-domain Census ZCTA file (about 33,000 rows, around 1 MB as a data file, no dependency), (b) a table of about 100 ZIPs for the demo only, (c) an injected network geocoder. I propose (a) behind `locateZip`, with (b) used in tests and Demo_Mode. Which do you want?
-5. **Simulation marker position.** The emergency rule says to lead with the action, but a simulation must never be read as real. I put `SIMULATION ONLY.` first and an end line last (Requirement 8.3), because everything in that mode is fake. Please confirm that the marker may come before the action only in Simulation.
-6. **Out of this spec.** (a) A production `fetchAlerts` that calls `api.weather.gov` with the generic User-Agent. (b) Swapping the stand-in in `phantom-handset/server/apps.ts` for `createBlackoutLine` and giving it `sms`, as for Oja Ghost. (c) How the handset shows messages sent to family numbers and lets a demo member reply `YES` from another number (a recording `ChannelAdapter` and a second fake number are the likely route). (d) A real open shelter dataset. (e) NWS asks clients to include contact information in the User-Agent. This spec follows your decision to use a generic name only, so NWS has no contact if it needs to reach the project. Please confirm that you accept this.
+These answer the questions raised in the first draft. Requirements that depend on them are marked "(D1)" to "(D6)".
+
+- **D1. Family consent and abuse design: approved as proposed.**
+  - Opt-in by reply: a number is `pending` until it replies `YES` to one Invitation. Nothing else goes to a `pending` number (Requirements 6.3 to 6.5).
+  - Exit: `NO` blocks the number globally, for every Person. `STOP` stops everything (kit). A Person can remove a member. A member's `DELETE` removes the number from all lists and removes the block record (Requirements 6.5, 6.10, 6.11 and 9.4).
+  - Numbers: 5 family members per Person, 5 Invitations per Person per day, 2 Invitations per recipient per day from all Persons, 7-day expiry and 7-day no-repeat, 3 `OK` and 6 `HELP` Check_Ins per Person per hour (Requirements 6.2, 6.6, 6.8 and 7.10).
+  - The Invitation names the asker by the Person's label, with the last 4 digits of the number as the fallback (Requirement 6.4).
+  - After a member's `DELETE`, the block record is erased, so the same number can be invited again after the 7-day no-repeat period.
+  - A Check_In is **not** a broadcast under `security.md`: the Person sends it, it goes to at most 5 people who opted in, and nothing is pushed on a timer. It needs no human approval gate. A proactive alert push to many people would be a broadcast, and it belongs to Night Shift with its approval gate.
+- **D2. `zod` is approved for `apps/blackout-line`**, for tool input schemas and the NWS response shape only. It is recorded in `.kiro/steering/tech.md`. No other dependency is added.
+- **D3. `HELP` means "I need help".** It sends in one step on SMS and web, and asks `1 Send  2 Cancel` on USSD. Every kit text that names `HELP` is replaced with `MENU` (Requirement 10.8).
+- **D4. ZIP data: a demo table of about 100 ZIPs** behind `locateZip`, used in tests and Demo_Mode. `locateZip` stays injectable, so a full table can be added later without a change to the tools (Requirement 2.16).
+- **D5. Simulation marker.** In Simulation only, the marker comes before the action (Requirement 8.3).
+- **D6. Out of this spec.** (a) A production `fetchAlerts` that calls `api.weather.gov`. (b) Swapping the stand-in in `phantom-handset/server/apps.ts` for `createBlackoutLine`, and giving it `sms`. (c) How the handset shows messages sent to family numbers and lets a demo member reply `YES` from another number. (d) A real open shelter dataset. (e) The NWS User-Agent stays a generic app name with no contact details. The owner accepts that NWS then has no contact for the project.
