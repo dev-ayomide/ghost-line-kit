@@ -6,9 +6,9 @@ Blackout Line is a set of pure modules (text cleaning, NWS parsing, alert summar
 
 Everything lives in `apps/blackout-line`. The design needs no kit change to work, but two small kit amendments are proposed below (K1, K2). Each has a stated fallback, so you can say no to either.
 
-### Decisions that need your approval
+### Decisions (K1, K2, C1 to C8 approved by the owner)
 
-These came up while reading the kit source. None was visible when the requirements were written.
+These came up while reading the kit source. None was visible when the requirements were written. All are approved. K1 and K2 are recorded in `.kiro/steering/tech.md`. Each kit amendment needs a kit test and must not change behaviour for existing apps, including Oja Ghost. The "If you say no" column is kept for the record and no longer applies.
 
 | # | Decision | Why | If you say no |
 |---|---|---|---|
@@ -358,9 +358,9 @@ The demo list (`app.config.ts`) has 9 entries in 3 areas (near Houston, Miami an
 
 ## Demo ZIP table
 
-`blackoutConfig.demoZips` is a `Record<string, { lat, lon, state }>` of about 100 ZIPs across at least 10 states. It holds the two demo-feed ZIPs, the 3 shelter areas and a spread of other cities. `locateZip` defaults to a lookup in this table, and the tools only ever call the injected `locateZip` (Requirement 2.16). Points are rounded to 2 decimals.
+`blackoutConfig.demoZips` is a `Record<string, { lat, lon, state, source }>` that holds only ZIPs whose point has been verified (owner decision: fewer correct entries over about 100 guessed ones). It must hold the two demo-feed ZIPs and the 3 shelter areas, and it grows only as entries are verified. No entry is written from memory. `locateZip` defaults to a lookup in this table, and the tools only ever call the injected `locateZip` (Requirement 2.16). Points are rounded to 2 decimals.
 
-The values come from the public-domain Census ZCTA gazetteer. A wrong point would return alerts for the wrong place, so the task that fills the table checks each entry against that file, and a test checks every entry is a valid 5-digit ZIP with a latitude in 17 to 72 and a longitude in -180 to -65. The table is labelled in code and README as demo coverage.
+The source is the public-domain Census ZCTA gazetteer. Fetching it needs the owner's approval, so the table task is gated on that answer (tasks.md, task 4.1). A wrong point would return alerts for the wrong place, so each entry records its `source` (file name and year), and a test checks every entry is a valid 5-digit ZIP with a latitude in 17 to 72 and a longitude in -180 to -65 and a non-empty `source`. Tests and the property tests never use this table: they inject a fake `locateZip` with fictional points. The table is labelled in code and README as demo coverage, not full US coverage.
 
 ## Family, invitations and check-ins
 
@@ -473,7 +473,7 @@ Optional properties (Requirement 11.4): `nearestShelter` is at most as far as ev
 
 ## Requirement changes
 
-If you approve the design, I change these lines in `requirements.md`.
+Approved and applied to `requirements.md` (Decision D7). The table is kept for the record.
 
 | # | Requirement | Change | Reason |
 |---|---|---|---|
@@ -508,6 +508,6 @@ If you approve the design, I change these lines in `requirements.md`.
 - **R2.** A person who replies `OK` to acknowledge a reply sends an "I'm OK" to their family. One step on SMS was approved (D3). Mitigations: the router matches the whole message only, no app reply ends with a prompt to send `OK`, the reply tells the Person exactly who was sent a message, and 3 `OK` per hour is the cap.
 - **R3.** The kit's `RateLimiter.outbound` limit is 10 per minute per number and shares its record with that number's inbound state. It is a coarse guard. The per-day Invitation limit and the hourly caps do the real work and live in `bl:rcpt` and `bl:cnt`.
 - **R4.** A 140-character USSD screen holds only about 43 to 50 characters of action when the live source line and the official line are both kept. The full text is on SMS. A second screen is not possible because the kit sends one screen per request.
-- **R5.** The demo ZIP table covers about 100 ZIPs. A real ZIP outside it gets the not-covered reply, never "no alerts". A full table later needs only a different `locateZip`.
+- **R5.** The demo ZIP table covers only the ZIPs that could be verified. A real ZIP outside it gets the not-covered reply, never "no alerts". A full table later needs only a different `locateZip`.
 - **R6.** Lost updates under concurrent requests for the same phone or the same family list (no atomic Store operation). Accepted for v1.
 - **R7.** NWS asks clients to give contact details in the User-Agent. This design keeps it generic by your decision (D6e).

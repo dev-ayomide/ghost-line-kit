@@ -193,3 +193,9 @@ Every action Claude Code takes: date, what, why, files.
 - Asked Kiro (same chat) to apply C1 to C8, verify demo ZIP coordinates (fewer correct entries over about 100 guessed; ask before downloading the Census file), and write `tasks.md` in the Oja Ghost pattern with required tests P1, P2, User-Agent and Simulation marker, handset swap as its own group, no `docs/kiro-log.md` edits; then stop.
 - Risks I noted: wrong ZIP coordinates would return alerts for the wrong place (hence the accuracy instruction); the K1 kit change touches STOP behaviour, so the kit and Oja Ghost tests must stay green.
 - Files: `.kiro/steering/tech.md`, `docs/claude-code-log.md`. Spec text is Kiro's.
+
+## 2026-11-29: Blackout Line tasks.md reviewed; verified ZIP data supplied
+- Status check at Nov 28: about four days behind plan (see status report). Owner confirmed full-speed push; Kiro bonus credits are fine (313 of 4,000 used, expires in 34 days).
+- Reviewed `.kiro/specs/blackout-line/tasks.md` (15 groups, 46 open tasks; required tests P1, P2, User-Agent, Simulation marker). Task 4.1 was blocked on the owner's choice for ZIP data.
+- Owner approved (question dialog) a download of the public US Census 2024 Gazetteer ZCTA file (`www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip`, about 1 MB). I downloaded it to the scratchpad (not committed), extracted 33 ZIPs (Houston, Miami, New Orleans areas, the demo-feed ZIPs and other cities) with latitude and longitude rounded to 2 decimals, and wrote `apps/blackout-line/data/demo-zips.csv`. Latitude and longitude come from the file; the state column is from my own knowledge, not the Census file, so the table's `source` only vouches for the coordinates.
+- Files: `apps/blackout-line/data/demo-zips.csv`, `docs/claude-code-log.md`.
