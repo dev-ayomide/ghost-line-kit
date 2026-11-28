@@ -199,3 +199,8 @@ Every action Claude Code takes: date, what, why, files.
 - Reviewed `.kiro/specs/blackout-line/tasks.md` (15 groups, 46 open tasks; required tests P1, P2, User-Agent, Simulation marker). Task 4.1 was blocked on the owner's choice for ZIP data.
 - Owner approved (question dialog) a download of the public US Census 2024 Gazetteer ZCTA file (`www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip`, about 1 MB). I downloaded it to the scratchpad (not committed), extracted 33 ZIPs (Houston, Miami, New Orleans areas, the demo-feed ZIPs and other cities) with latitude and longitude rounded to 2 decimals, and wrote `apps/blackout-line/data/demo-zips.csv`. Latitude and longitude come from the file; the state column is from my own knowledge, not the Census file, so the table's `source` only vouches for the coordinates.
 - Files: `apps/blackout-line/data/demo-zips.csv`, `docs/claude-code-log.md`.
+
+## 2026-11-29: Started Kiro on Blackout Line tasks 1.1 to 5.4
+- Answered the task 4.1 question with option 2 (data supplied by me from the Census file, see previous entry). Asked Kiro to run 1.1 to 5.4 (kit amendments K1 and K2 with tests, scaffold, config, User-Agent test, text/zip/phone, demo data, NWS parsing and summaries with required property test P1), skip optional tasks, then stop and report. Kiro writes the code.
+- Operational note: the Kiro window was full-screen on its own macOS Space; I switched Spaces with ctrl+left/right (no coordinates needed) to reach it.
+- Files: `docs/claude-code-log.md`.
