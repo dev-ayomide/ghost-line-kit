@@ -300,3 +300,7 @@ Every action Claude Code takes: date, what, why, files.
 - Rewrote the "Custom agents" and "Agent hooks" sections of `docs/submission/kiro-writeup.md` from what exists and what was observed (Spec Auditor results and commit `43bd56f`; hook files; the spec-change hook fired once for the new `handset-polish` files and not for earlier edits; two hooks run fine from the command line but were not watched firing in the IDE; the USSD Menu Designer has not been used on a real feature).
 - The owner chose, via the question dialog, to switch the new Kiro chat to "Approve for me" mode to avoid per-command prompts. I could not apply it: the Mac screen locked again (loginwindow was frontmost), and I cannot unlock it. Kiro's batch (handset-polish groups 1 to 5) is waiting on a pending prompt until the screen is unlocked.
 - Files: `docs/submission/kiro-writeup.md`, `docs/claude-code-log.md`.
+
+## 2026-11-29: Kiro chat mode set to "Approve for me" (owner's choice)
+- After the screen was unlocked I allowed Kiro's pending read-only command once, then switched the `handset-polish` Kiro chat from "Accept file changes" to "Approve for me", as the owner chose in the question dialog. In that mode Kiro's own rules and a model decide on actions, and Kiro asks the user when unsure; it is the mode the earlier Kiro chats used. I still verify every batch (tests, typecheck, diff) before committing.
+- Files: `docs/claude-code-log.md`.
