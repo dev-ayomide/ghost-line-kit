@@ -27,6 +27,61 @@ export interface Messages {
   checkInOk: string;
   checkInHelp: string;
   invitation: string;
+  // Typed input and USSD variants. A `...Ussd` text is the short form for a 140-character screen.
+  unrecognizedUssd: string;
+  errorReplyUssd: string;
+  askZipUssd: string;
+  zipBad: string;
+  alertsNoneUssd: string;
+  alertsUnknownZipUssd: string;
+  alertsUnavailableUssd: string;
+  shelterGoUssd: string;
+  shelterNoneUssd: string;
+  // Check-ins
+  ciSent: string;
+  ciFailed: string;
+  ciPending: string;
+  ciNone: string;
+  ciNoneUssd: string;
+  ciLimit: string;
+  ciUnavailable: string;
+  ciPreview: string;
+  ciPreviewUssd: string;
+  ciPreviewNone: string;
+  ciConfirmOk: string;
+  ciConfirmHelp: string;
+  ciCancelled: string;
+  // Family
+  famUsage: string;
+  famEmpty: string;
+  famList: string;
+  famListMoreUssd: string;
+  famAdded: string;
+  famBadPhone: string;
+  famBadLabel: string;
+  famOwn: string;
+  famDuplicate: string;
+  famFull: string;
+  famRecent: string;
+  famCannot: string;
+  famTooMany: string;
+  famInviteFailed: string;
+  famUnavailable: string;
+  famRemoved: string;
+  famRemoveBad: string;
+  famName: string;
+  famNameBad: string;
+  yesDone: string;
+  yesNone: string;
+  noDone: string;
+  ownerConfirm: string;
+  // USSD screens
+  ussdRootTitle: string;
+  ussdRootTitleSim: string;
+  promptZip: string;
+  promptAdd: string;
+  promptRemove: string;
+  promptName: string;
   // Simulation
   simPrefix: string;
   simSuffix: string;

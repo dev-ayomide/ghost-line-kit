@@ -234,3 +234,9 @@ Every action Claude Code takes: date, what, why, files.
 ## 2026-11-29: Queued the Africa's Talking webhook work for Kiro
 - Owner said yes to adding webhook routes so the AT sandbox simulator can reach the apps. This is feature code, so under the hybrid split I wrote a handoff for Kiro (`docs/HANDOFF-TO-KIRO.md`, spec `at-webhooks`) instead of writing it. Found that the kit already has `SmsAdapter` (sandbox URL when username is `sandbox`), `UssdAdapter` and `verifyWebhookSecret`, so the work is routes, validation and wiring. The owner still must put a sandbox key in `ghost-line-kit/.env` and, later, set the callback URLs in the AT dashboard.
 - Files: `docs/HANDOFF-TO-KIRO.md`, `docs/claude-code-log.md`.
+
+## 2026-11-29: Verified Blackout Line tasks 6.1 to 12.1, built by Kiro
+- `pnpm test` (`FC_NUM_RUNS=1000`): 59 files, 692 tests pass (up from 667); typecheck clean in all packages. App imports only `@ghostline/kit` and `zod`; no `Date.now`, `Math.random`, `process.env`, `console`, `fetch` or `new Date()` in `apps/blackout-line/src`.
+- Read `send.ts` (the check-in runner) in full: the record is written before any send, a member marked `sent` is never sent again, a repeat of the same kind within 30 seconds reuses the record, per-recipient kit outbound limit applied, a thrown send counts as a failed try, HELP replies still lead with the emergency line when limited, logs carry counts and a masked number only. The at-least-once limit is documented in the file header. Required tests exist and pass: P2 planner and runner (`checkin.pbt.test.ts`, including failing sends and repeats) and P4 the Simulation marker (`simulation.test.ts`, every intent, tool error, SIMULATE OFF, 60-minute expiry, no leakage across people).
+- Not yet done: group 13 (handset swap), 15.1 (README notes), optional starred tasks.
+- Files by Kiro: `apps/blackout-line/src/*`, `apps/blackout-line/test/*`, `.kiro/specs/blackout-line/tasks.md`. Claude Code wrote none of it.
