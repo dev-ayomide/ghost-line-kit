@@ -9,11 +9,11 @@ This plan builds `apps/blackout-line` in this order:
 3. Then the **I/O layer**: alert sources, invitations, check-in runner, tools, flows, Simulation, `eraseUserData` and `createBlackoutLine`, with the required Simulation marker test.
 4. A checkpoint, then the **phantom-handset change** (swap the Blackout Line stand-in) as its own group, then the README notes.
 
-Required tests: **P1**, **P2**, **P3** (User-Agent), **P4** (Simulation marker), and the two kit tests for K1 and K2. Every other test is marked `*` and is optional. Requirement 11.8 says a test SHALL assert that `fetchAlerts` is not called in Demo_Mode or Simulation. The Simulation half is folded into P4. The Demo_Mode half is an optional test (task 7.3), so say so if you want it required.
+Required tests: **P1**, **P2**, **P3** (User-Agent), **P4** (Simulation marker), the two kit tests for K1 and K2, and, promoted from optional after the spec audit, **7.3** (alert sources: `fetchAlerts` is never called in Demo_Mode or Simulation, and a failed check is never "no alerts"), **8.4** (invitations: the consent and abuse limits) and **10.2** (the DELETE sweep). Every other test is marked `*` and is optional. Requirement 11.8 is covered by P4 (Simulation) and 7.3 (Demo_Mode).
 
 The app imports only from `@ghostline/kit`, `zod` and relative files. `zod` for `apps/blackout-line` is recorded in `.kiro/steering/tech.md` (2026-11-21). No other dependency is added. The app reads no environment variable. No test calls a network. No task edits `docs/kiro-log.md`.
 
-**Status:** tasks 1.1 to 12.1 are done. The starred tasks skipped so far are 3.2, 4.3, 6.5, 7.3, 8.4, 9.5, 10.2 and 11.2. Group 13 (the handset swap) and 15.1 (README) are done. The optional group 14 was not started. Task 4.1 was unblocked by the owner's answer (option 2, see the end of this file).
+**Status:** tasks 1.1 to 12.1, 13.1 to 13.4 and 15.1 are done, and so are 7.3, 8.4 and 10.2 (promoted to required after the spec audit). The optional tasks still skipped are 3.2, 4.3, 6.5, 9.5 and 11.2, and group 14. Task 4.1 was unblocked by the owner's answer (option 2, see the end of this file).
 
 Run each test file with `pnpm vitest run <path>`. Property tests are named `*.pbt.test.ts`, so `pnpm test:pbt` finds them.
 
@@ -145,8 +145,8 @@ Both amendments are approved (2026-11-21). Each needs a kit test and must not ch
   - Reply templates from design.md "Alerts" and "Shelter": alerts, none (with time and "not a guarantee"), `unknown_zip` (never "no alerts"), `unavailable` (never "no alerts"). All end with the Official_Line. Save `bl:zip`. `NEXT` shows the next page and advances the offset
   - Shelter: ZIP from the message or `bl:zip` or ask. Action first, the label, the Official_Line, `211` hint. Over 50 miles gives the no-shelter-near reply. No wording says a shelter is open
   - _Requirements: blackout-line 2.9, 2.10, 2.11, 2.12, 2.14, 2.15, 5.2, 5.3, 5.5, 5.6, 5.7_
-- [ ]* 7.3 Write the sources test `apps/blackout-line/test/sources.test.ts`
-  - A fake `fetchAlerts` that records calls and a `TestClock`. Demo_Mode and Simulation never call it. Live mode calls it once per ZIP within the cache window. A rejection, `{}`, and a response where every feature is invalid each give `unavailable` (or a cached result with its age when one is at most 15 minutes old, and nothing older). A fetch that returns no features gives `none`. The `userAgent` passed equals the configured string, and the point has at most 2 decimals
+- [x] 7.3 Write the required sources test `apps/blackout-line/test/sources.test.ts`
+  - A fake `fetchAlerts` that records calls and a `TestClock`. Demo_Mode and Simulation never call it. Live mode calls it once per ZIP within the cache window. A rejection, `{}`, and a response where every feature is invalid each give `unavailable` (or a cached result with its age when one is at most 15 minutes old, and nothing older). A fetch that returns no features gives `none`. The `userAgent` passed equals the configured string, and the point has at most 2 decimals. Done: 27 tests. The whole app is also driven in Demo_Mode and in Simulation with a fetch function that throws if it is called, and `demo` defaults to true only when no `fetchAlerts` is given
   - _Requirements: blackout-line 11.8, 2.12, 2.13, 2.14, 3.5, 4.4, 4.5_
 
 ### 8. Invitations and check-ins (P2, runner half)
@@ -164,9 +164,9 @@ Both amendments are approved (2026-11-21). Each needs a kit test and must not ch
   - **Also:** a `HELP` and an `OK` within 30 seconds are two Check_Ins. A second `OK` after the window is a new Check_In and counts toward the hourly cap, and the fourth `OK` in an hour sends nothing and says why. A `HELP` over the recipient limit still starts with the 911 line
   - Keep any counterexample as a named regression example
   - _Requirements: blackout-line 11.2, 7.3, 7.4, 7.10_
-- [ ]* 8.4 Write example tests for invitations in `apps/blackout-line/test/invite.test.ts`
-  - Add, YES, then a check-in reaches the member. A pending member gets nothing. NO blocks the number for another Person. A sixth member is refused. Six Invitations in a day from one Person: the sixth is refused. Three Invitations to one number from three Persons in a day: the third is refused. An expired Invitation turns into `declined` and cannot be repeated for 7 days. A stopped number (`hasStopped`) is never invited. A failed Invitation send rolls the member back
-  - _Requirements: blackout-line 6.2 to 6.8, 6.11_
+- [x] 8.4 Write the required example tests for invitations in `apps/blackout-line/test/invite.test.ts`
+  - Add, YES, then a check-in reaches the member. A pending member gets nothing. NO blocks the number for another Person. A sixth member is refused. Six Invitations in a day from one Person: the sixth is refused. Three Invitations to one number from three Persons in a day: the third is refused. An expired Invitation turns into `declined` and cannot be repeated for 7 days. A stopped number (`hasStopped`) is never invited. A failed Invitation send rolls the member back. Done: 23 tests. They also check the Invitation wording and its limits (requirements 6.4 and 6.9), that YES confirms for every Person with a live Invitation and tells each of them, that NO blocks the number for everyone and the refusal does not say why, that `FAMILY LIST` never shows a full number, and that a removed member gets no later check-in
+  - _Requirements: blackout-line 6.2 to 6.12_
 
 ### 9. Tools, flows and Simulation
 
@@ -194,9 +194,9 @@ Both amendments are approved (2026-11-21). Each needs a kit test and must not ch
 - [x] 10.1 Implement `erase.ts`
   - `eraseUserData(phone)` as in design.md "Privacy": as a Person, delete the family list and the Person's other `bl:` keys and remove the Person from each member's reverse index; as a member, use `bl:rev` to remove the number from every list, every `invited` entry and the open check-in record, then delete `bl:rev`, `bl:block` and `bl:rcpt`. Every step tolerates a missing record, so a second call changes nothing
   - _Requirements: blackout-line 9.3, 9.4, 6.13_
-- [ ]* 10.2 Write the DELETE sweep test `apps/blackout-line/test/erase.test.ts`
-  - Build a Person with a list of three members (one confirmed, one pending, one declined), a saved ZIP, a Simulation flag, a flow, a check-in record and counters. Erase the Person: no `bl:` key naming the Person or any member's number remains. Erase a confirmed member: the number is gone from the owner's list, `invited` and the check-in record, the block record is gone, and the owner's other members are unchanged. A second call changes nothing
-  - _Requirements: blackout-line 9.3, 9.4_
+- [x] 10.2 Write the required DELETE sweep test `apps/blackout-line/test/erase.test.ts`
+  - Build a Person with a list of three members (one confirmed, one pending, one declined), a saved ZIP, a Simulation flag, a flow, a check-in record and counters. Erase the Person: no `bl:` key and no stored value holds the Person's number, other people's lists are unchanged, and a member's NO block record stays (it belongs to that member, and erasing the Person who invited them must not unblock them for everyone else; the first wording of this task said no key naming a member's number may remain, which was wrong). Erase a confirmed member: the number is gone from the owner's list, `invited` and the check-in record, the block record is gone, and the owner's other members are unchanged. A second call changes nothing, and erasing a number with nothing stored writes nothing. Done: 9 tests, including a number that is both a Person and a member, and a number that said NO (its block goes too, so it can be invited again)
+  - _Requirements: blackout-line 9.3, 9.4, 6.13_
 
 ### 11. `createBlackoutLine` and the package entry
 
@@ -236,6 +236,15 @@ This group is separate so the app can be reviewed before the handset changes. It
 - [x] 13.4 Compare the scripted replay fixture
   - Read `phantom-handset/src/fixtures/blackout-line-demo.json` and compare it with the live replies. Do not edit it. If it shows text the live app no longer sends (for example an alert that is not marked as demo), list the differences in your report and let the owner decide, because the fixture is the scripted video material
   - _Requirements: blackout-line 3.4_
+  - **Record (2026-11-29).** The old scripted fixture was compared with the live app's replies for the same inputs (a USSD session, then SMS). It differed in these ways:
+    1. The root menu had 3 options (`Alerts`, `Shelters`, `I'm OK`) and no emergency line. The live menu has an emergency title and 5 options, including `4 I need help` and `5 Family`.
+    2. The alert was shown at once, with `Source: US National Weather Service` and no DEMO label. The live app asks for a ZIP first, and its source line is `Source: DEMO data, not live NWS.` (requirement 3.4).
+    3. The shelter was "Central High School, 12 Main St. Open now. Source: city emergency office." The live app gives a fictional `Demo Shelter HOU-1` with `DEMO shelter list, not real.` and never says a shelter is open (requirement 5.7).
+    4. USSD `3` sent an I'm OK to "2 family contacts" at once. The live app asks `1 Send  2 Cancel` when there is someone to send to, and says nobody was sent when no family has said YES.
+    5. `START` replied "Welcome back. Send HELP for options." In the live app `HELP` sends a family alarm, so the live reply says `Send MENU for options`.
+    6. The SMS replies carried chaining text ("Reply SHELTER for the nearest one") that the live app does not send.
+  - **Decision (owner):** re-record the fixture from the real live replies, keep it deterministic, label it DEMO, and add a test that fails if it drifts.
+  - **Done:** `phantom-handset/test/support/record-blackout.ts` records the scripted conversation through the real handler (fixed clock, built-in fake number, empty store, recording SMS adapter). `pnpm fixtures:record` rewrites `phantom-handset/src/fixtures/blackout-line-demo.json`. `phantom-handset/test/fixtures-drift.test.ts` fails if the committed file differs from a fresh recording, and checks that the fixture is labelled DEMO, never claims a live source or an open shelter, never says "HELP for options", is GSM-7, and keeps USSD screens within 140 characters. Trace times are not recorded (the clock is frozen): `at` is the event's position and `durationMs` is dropped. The old Oja Ghost fixture was not re-recorded.
 
 ### 14. Optional tasks
 

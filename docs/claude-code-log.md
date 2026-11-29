@@ -281,3 +281,9 @@ Every action Claude Code takes: date, what, why, files.
 - Owner direction (via my instruction, as the owner asked me to continue): asked Kiro to promote 7.3, 8.4 and 10.2 to required and write them, align the spec text with the correct behaviour (keeping the code unless it is wrong), rename or reword the "regression" tests honestly so only fast-check finds are described as such, write the 13.4 record, then run everything and stop.
 - Noted: the screen lock ended when the owner unlocked it; I resumed control.
 - Files: `docs/claude-code-log.md`. Kiro edits specs and tests.
+
+## 2026-11-29: Verified Blackout Line audit follow-up, built by Kiro
+- `pnpm test` (`FC_NUM_RUNS=1000`): 65 files, 785 tests pass (up from 726); typecheck clean. New required tests exist: `sources.test.ts` (7.3, fetch never called in Demo_Mode or Simulation), `invite.test.ts` (8.4), `erase.test.ts` (10.2). Spec text (requirements 3.1 and 6.4, tasks.md including the 13.4 record) aligned with the code; Blackout Line tests renamed from "regression" to "edge case" where they were reasoned, not found by fast-check; `.kiro/steering/tech.md` now says tests are named honestly (only a counterexample fast-check actually found is called a regression).
+- Observed: the `spec-change-log` hooks did NOT write to `docs/kiro-log.md` after Kiro saved spec files (the file is still empty). Either the hook triggers do not fire on edits made by Kiro's own agent, or they need enabling in Kiro's hook panel. So the write-up must not claim the log hook runs. Not yet investigated.
+- Left for Kiro: the Oja Ghost "regression: dotted capital I" test title (handoff written).
+- Files by Kiro: `apps/blackout-line/test/*`, `.kiro/specs/blackout-line/*`, `.kiro/steering/tech.md`.

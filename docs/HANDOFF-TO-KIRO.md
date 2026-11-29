@@ -40,3 +40,6 @@ Sending about 9 messages in one second to a handset app returns an empty `messag
 
 ## 2026-11-29: Demo debt book is only seeded for the built-in number (spec: oja-ghost, seed.ts; include in `handset-polish`)
 With per-visitor fake numbers, a live visitor asking "how much does bola owe" gets "bola is not in your book yet", because the sample debt book belongs to the built-in number `+2340000005678`. Prices are shared and fine. In demo mode, please seed the sample debt book (Bola and the other sample debtors, labelled as demo) for each phone number on first use, keyed by that number, and make sure DELETE removes it. Keep the existing scripted replays working. Add a test: two different numbers each get their own sample book, and one number's change does not affect the other.
+
+## 2026-11-29: Oja Ghost test still titled "regression" (spec: oja-ghost; include in the next Oja Ghost batch)
+`apps/oja-ghost/test/money.pbt.test.ts` line 80 is titled `regression: dotted capital I is idempotent`, but its comment (correctly) says it was found by reasoning, not by fast-check. Per the new rule in `.kiro/steering/tech.md` ("Name tests honestly"), rename the title to an "edge case" and keep the comment. Same check for the two "Reasoning-based example" tests in `ledger.pbt.test.ts` and `prices.pbt.test.ts`.

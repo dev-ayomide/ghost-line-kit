@@ -35,3 +35,4 @@ inclusion: always
 ## Testing
 - `pnpm test` runs everything. `pnpm test:pbt` runs only the property tests, with more runs.
 - When a property test finds a counterexample, keep it as a named regression example in the test file, with a comment saying what bug it found. This record is evidence for the hackathon write-up.
+- Name tests honestly. Only a counterexample that fast-check actually found is called a regression example, and its comment records the bug and the seed or the shrunk input. A fixed example written from reasoning, or found by reading code, is called an edge case, and its comment says it was not found by a property test. This keeps the write-up's evidence true.

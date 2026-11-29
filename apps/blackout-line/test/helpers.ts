@@ -90,6 +90,25 @@ export class FaultyStore extends MemoryStore {
   }
 }
 
+/** A store that remembers every key written, so a test can list what the app left behind. */
+export class SpyStore extends MemoryStore {
+  private readonly written = new Set<string>();
+  override async write<T>(key: string, value: T): Promise<void> {
+    this.written.add(key);
+    return super.write(key, value);
+  }
+  /** Every `bl:` key that still holds a value, with that value. */
+  async dump(prefix = 'bl:'): Promise<Record<string, unknown>> {
+    const out: Record<string, unknown> = {};
+    for (const key of [...this.written].sort()) {
+      if (!key.startsWith(prefix)) continue;
+      const value = await this.read<unknown>(key);
+      if (value !== undefined) out[key] = value;
+    }
+    return out;
+  }
+}
+
 export const START_MS = Date.UTC(2026, 10, 20, 15, 0, 0);
 
 export interface Made {

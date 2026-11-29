@@ -85,8 +85,10 @@ describe('P1: summariseAlert keeps the action and the source', () => {
     );
   });
 
-  // Regression examples: the situations that make a naive summary drop the source.
-  it('regression: a 1500-character instruction is cut, and the source and official line remain', () => {
+  // Edge cases, written from reasoning about how a naive summary could lose its source. None of them
+  // is a fast-check counterexample: P1 above has not found one. They are fixed examples that keep
+  // those situations visible, so they are named "edge case", not "regression".
+  it('edge case: a 1500-character instruction is cut, and the source and official line remain', () => {
     const ctx = summaryCtx(blackoutConfig, 'live');
     const s = summariseAlert({ instruction: 'x'.repeat(1500), event: 'Big', severity: 'Extreme' }, ctx, 140);
     expect(s.length).toBeLessThanOrEqual(140);
@@ -95,14 +97,14 @@ describe('P1: summariseAlert keeps the action and the source', () => {
     expect(s.startsWith('x'.repeat(MIN_ACTION))).toBe(true);
   });
 
-  it('regression: a missing instruction still starts with an action line and names the source', () => {
+  it('edge case: a missing instruction still starts with an action line and names the source', () => {
     const ctx = summaryCtx(blackoutConfig, 'live');
     const s = summariseAlert({ instruction: null, severity: 'Extreme' }, ctx, 140);
     expect(s.startsWith('NWS gave no instruction. Take this seriously')).toBe(true);
     expect(s).toContain('Source: US National Weather Service.');
   });
 
-  it('regression: an instruction made only of emoji and links counts as missing', () => {
+  it('edge case: an instruction made only of emoji and links counts as missing', () => {
     const ctx = summaryCtx(blackoutConfig, 'live');
     const s = summariseAlert({ instruction: '\uD83C\uDF2A\uFE0F https://example.com \u200B' }, ctx, 140);
     expect(s.startsWith(ctx.noInstruction)).toBe(true);
@@ -215,10 +217,10 @@ describe('P1: a page of alerts keeps every action and source and is never trunca
     expect(planPage(3, 300, 110, 25).shown).toBe(2);
   });
 
-  // Regression example: three alerts with long words make the kit's word-wrapping spill into a
-  // fourth segment even though the text is under 418 characters. The page must then shrink,
-  // so the kit never truncates it and drops the source.
-  it('regression: long words make the page shrink instead of letting the kit truncate it', () => {
+  // Edge case, found by reading the kit's splitter (it packs words into segments, so long words can
+  // push a reply under 418 characters into a fourth segment, which the kit would truncate). It was
+  // NOT found by fast-check. The page must then shrink, so the kit never truncates it and drops the source.
+  it('edge case: long words make the page shrink instead of letting the kit truncate it', () => {
     const ctx = summaryCtx(blackoutConfig, 'live');
     const long = 'Understandingthethunderstormwarning '.repeat(12);
     const alerts: Alert[] = [1, 2, 3, 4].map((n) => ({ id: String(n), event: 'Storm', severity: 'Severe', instruction: long }));
