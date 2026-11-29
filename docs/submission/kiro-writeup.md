@@ -1,0 +1,77 @@
+<!--
+DRAFT written by Claude Code on 2026-11-29 from docs/claude-code-log.md, .kiro/ and git history.
+Strict rule: only what the repo supports. Sections marked "Not used yet" must be rewritten if the work gets done.
+docs/kiro-log.md is currently empty; the owner must dictate entries there. Nothing below depends on it.
+-->
+
+# How we used Kiro
+
+## Who did what (read this first)
+
+Kiro wrote all feature code: the kit (`kit/`), the Phantom Handset (`phantom-handset/`) and both apps (`apps/oja-ghost`, `apps/blackout-line`), and wrote every spec. Claude Code did the repository setup, CI, AWS deployment scripts, test and typecheck verification of each Kiro batch, and the documentation. Claude Code also operated the Kiro IDE on the owner's computer, with the owner's permission, typing the owner's prompts and decisions into Kiro's chat and approving Kiro's shell prompts one at a time. The owner made the product decisions (for example, approving dependencies and the family-consent design). Every step is logged in `docs/claude-code-log.md`, and the git history shows the batches (commit messages say "built by Kiro; verified by Claude Code").
+
+## Kiro IDE, CLI, Web and Crew
+
+- **IDE: used for everything.** All four specs and all feature code were produced in the Kiro IDE (Spec mode, then task execution).
+- **CLI: not used.**
+- **Web: not used.**
+- **Crew: not used yet.** The plan has a "Night Shift" Kiro Crew app in its own repo. [UPDATE: rewrite this line if it gets built, or delete it if it is cut.]
+
+## Spec-driven development vs vibe coding
+
+Every feature went through requirements, design and tasks, with a human review between each stage, before any code was written.
+
+| Spec | Requirements | Design | Tasks |
+|---|---|---|---|
+| [`kit-core`](../../.kiro/specs/kit-core/requirements.md) | 18 | [design.md](../../.kiro/specs/kit-core/design.md) (10 numbered properties) | [tasks.md](../../.kiro/specs/kit-core/tasks.md) |
+| [`phantom-handset`](../../.kiro/specs/phantom-handset/requirements.md) | 17 | [design.md](../../.kiro/specs/phantom-handset/design.md) | [tasks.md](../../.kiro/specs/phantom-handset/tasks.md) |
+| [`oja-ghost`](../../.kiro/specs/oja-ghost/requirements.md) | 13 | [design.md](../../.kiro/specs/oja-ghost/design.md) | [tasks.md](../../.kiro/specs/oja-ghost/tasks.md) |
+| [`blackout-line`](../../.kiro/specs/blackout-line/requirements.md) | 11 | [design.md](../../.kiro/specs/blackout-line/design.md) | [tasks.md](../../.kiro/specs/blackout-line/tasks.md) |
+
+What the spec process caught that quick prompting would likely have missed, with evidence in the files:
+
+- The kit's `STOP` handling could not tell "never wrote to the line" from "stopped", which matters for invited family members. Kiro found this while writing the Blackout Line design and proposed a kit amendment (K1) with a required test (`kit/test/stop-record.test.ts`). See the "Decisions that need your approval" table in the [blackout-line design](../../.kiro/specs/blackout-line/design.md).
+- Kiro found that the kit's own `MORE` continuation could split an alert summary and push the source into a later message, so the design replaced it with whole-summary paging (change C1 in the same design).
+- Kiro refused to write demo-ZIP coordinates from memory and asked for a verified source (see the question at the end of the blackout-line tasks before the owner answered it).
+
+Honest note on process cost: spec mode is slower than a single prompt. We accepted that because the specs became the tests and the review checklist.
+
+## Steering
+
+Five steering files in [`.kiro/steering/`](../../.kiro/steering/): `product.md`, `tech.md`, `structure.md`, `feature-phone-ux.md`, `security.md`. They fix the stack, the approved-dependency list (each approval is dated in `tech.md`), the SMS and USSD limits, the emergency copy rules ("lead with the action, then the source"; no jokes, no emoji) and the privacy rules (mask numbers, no message bodies in logs, STOP and DELETE honoured). One steering change was driven by a real constraint: replies use plain `N1,500` instead of the naira sign so they stay GSM-7 (`feature-phone-ux.md`).
+
+## Property-based testing
+
+fast-check property tests are part of the specs. There are 20 `*.pbt.test.ts` files across `kit/test`, `apps/oja-ghost/test`, `apps/blackout-line/test` and `phantom-handset/test`, run under `pnpm test:pbt` and in CI with `FC_NUM_RUNS=1000`.
+
+Examples of the properties: segments never exceed their limit and concatenate back to the original text ([`kit/test/split.pbt.test.ts`](../../kit/test/split.pbt.test.ts)); menus fit the screen budget ([`kit/test/menu.pbt.test.ts`](../../kit/test/menu.pbt.test.ts)); a debt ledger balance equals the sum of its transactions ([`apps/oja-ghost/test/ledger.pbt.test.ts`](../../apps/oja-ghost/test/ledger.pbt.test.ts)); an alert summary never drops its action instruction or its source ([`apps/blackout-line/test/summary.pbt.test.ts`](../../apps/blackout-line/test/summary.pbt.test.ts)).
+
+### The bug fast-check actually found
+
+In [`kit/test/store.pbt.test.ts`](../../kit/test/store.pbt.test.ts) (lines 111 to 125), the Store contract test failed intermittently when run with `FC_NUM_RUNS=5000`. The comment in the file records it:
+
+> Regression: found by fast-check (FC_NUM_RUNS=5000), e.g. seed 2057298555, counterexample `["a", [], {"": -0}]`. Writing -0 and reading it back gave 0, so toEqual failed intermittently. JSON drops the sign of negative zero, so the Store contract is defined on JSON-serialisable values and the generator normalises -0 to 0.
+
+The shrunk input was a nested negative zero. The result was a corrected contract (stores hold JSON-serialisable values) and a named regression test. This is a real counterexample but a small one, a contract bug rather than a user-facing money bug. We say so because the plan for the video originally described a different bug (an amount like N1,500 being split across SMS segments); the repository has no record of fast-check finding that, so we do not claim it. The same style of edge case showed up in [`kit/test/intent.pbt.test.ts`](../../kit/test/intent.pbt.test.ts) (negative zero in an intent parameter, and a `__proto__` string parameter that must round-trip as plain data); the file describes the first as "found as a modelling issue".
+
+Other regression tests in the repo were found by reasoning or by manual use, and the files say so (for example `apps/oja-ghost/test/money.pbt.test.ts`: "found by reasoning, not by fast-check"; `apps/oja-ghost/test/parse.test.ts`: the "how much does bola owe" mis-routing, found when driving the real app through the handset server).
+
+## Custom agents
+
+**Not used yet.** `.kiro/agents/` does not exist. The plan names a "USSD Menu Designer" and a "Spec Auditor". [UPDATE: describe them with links if they get built; otherwise delete this section's plan sentence.]
+
+## Agent hooks
+
+**Not used yet.** `.kiro/hooks/` does not exist. The plan lists four hooks (property tests on save in the format module, an import-boundary check for `apps/**`, a spec-change log hook, fixture regeneration). The import boundary is currently enforced by tests (`kit/test/encapsulation.test.ts` and the app import checks) rather than a Kiro hook. [UPDATE if hooks get built.]
+
+## MCP
+
+**Not used yet.** No MCP server is configured for the project. [UPDATE if a GitHub MCP or a custom HTTP MCP gets built.]
+
+## Kiro powers
+
+**Not used.**
+
+## Where Claude Code fits
+
+Claude Code owned: the monorepo plumbing and CI (`.github/workflows/ci.yml`), the AWS deployment scripts (`infra/`), verification (running the full suite and typecheck after every Kiro batch, reviewing diffs, checking import boundaries and that no limits are hard-coded), and the docs. It wrote no feature code. When it found a bug in Kiro's code (for example the Oja Ghost parser mis-routing), it wrote the note in `docs/HANDOFF-TO-KIRO.md` and Kiro fixed it. It also corrected its own mistakes in the log (see the "Correction" entry about the dotted-capital-I test).
