@@ -35,7 +35,7 @@ The **Phantom Handset** (`phantom-handset`) lets anyone try all of this in a bro
 
 ## How we built it
 
-We used Kiro's spec-driven workflow for every feature: requirements, then design, then tasks, then task execution. There are four specs in `.kiro/specs/`: `kit-core`, `phantom-handset`, `oja-ghost` and `blackout-line`. Steering files in `.kiro/steering/` fixed the product rules, the stack, the feature-phone limits, the emergency-copy rules and the security rules before any code was written. Kiro wrote the kit, the handset and both apps; the property-based tests (fast-check) are part of the specs, not an afterthought. See `docs/submission/kiro-writeup.md` for the details.
+We used Kiro's spec-driven workflow for every feature: requirements, then design, then tasks, then task execution. There are four specs in `.kiro/specs/`: `kit-core`, `phantom-handset`, `oja-ghost` and `blackout-line`. Steering files in `.kiro/steering/` fixed the product rules, the stack, the feature-phone limits, the emergency-copy rules and the security rules before any code was written. Kiro wrote the kit, the handset and both apps [UPDATE: Blackout Line was still being built when this was drafted]; the property-based tests (fast-check) are part of the specs, not an afterthought. See `docs/submission/kiro-writeup.md` for the details.
 
 Claude Code handled the repository setup, CI, AWS deployment scripts, verification of each Kiro batch, and the documentation. Every action is recorded in `docs/claude-code-log.md`.
 

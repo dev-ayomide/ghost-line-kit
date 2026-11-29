@@ -14,7 +14,7 @@ cover_image: [UPDATE: screenshot of the Phantom Handset]
 
 ## The bug was minus zero
 
-Early on, one of our property tests failed once in a while and then passed on the next run. The test was the contract for a small `Store` interface (write a value, read it back). I ran it with more runs, `FC_NUM_RUNS=5000`, and fast-check printed a shrunk counterexample:
+Early on, one of our property tests failed once in a while and then passed on the next run. The test was the contract for a small `Store` interface (write a value, read it back). Running it with more runs, `FC_NUM_RUNS=5000`, made fast-check print a shrunk counterexample:
 
 ```
 ["a", [], {"": -0}]
