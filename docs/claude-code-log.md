@@ -287,3 +287,11 @@ Every action Claude Code takes: date, what, why, files.
 - Observed: the `spec-change-log` hooks did NOT write to `docs/kiro-log.md` after Kiro saved spec files (the file is still empty). Either the hook triggers do not fire on edits made by Kiro's own agent, or they need enabling in Kiro's hook panel. So the write-up must not claim the log hook runs. Not yet investigated.
 - Left for Kiro: the Oja Ghost "regression: dotted capital I" test title (handoff written).
 - Files by Kiro: `apps/blackout-line/test/*`, `.kiro/specs/blackout-line/*`, `.kiro/steering/tech.md`.
+
+## 2026-11-29: handset-polish spec written by Kiro; owner decisions; the log hook fired
+- Kiro wrote `.kiro/specs/handset-polish/{requirements,design,tasks}.md` (10 requirements, 9 design components, 11 owner decisions, nine task groups) in one run. I approved about two dozen read-only command prompts and a few read-only ITU fetches and one web search that Kiro needed. Kiro's chat mode in the new chat asks for approval of commands, so every read stalls until approved; I allowed each once and never chose "Always allow".
+- The statistic on the landing page is verified by Kiro against the ITU Facts and Figures 2023 page ("63 per cent ... own a mobile phone but only 37 per cent use the Internet" for the Africa region). Newer editions show different numbers (unchecked); decision: keep 2023, label and link it.
+- Observed: the spec-change-log hook DID fire this time (after Kiro saved the new spec files) and appended two factual lines to `docs/kiro-log.md` under 2026-11-29. Each hook step needed my one-time approval of its `git diff` and `printf >>` commands. So the hook works, with approvals. Earlier saves by Kiro did not trigger it (not investigated why).
+- Owner decisions: I accepted all 11 of Kiro's recommendations on the owner's earlier standing instruction to continue ("continue", "approve the necessary"). The one with a privacy angle is decision 3: after DELETE, a later write re-seeds the demo book as a new visitor, instead of keeping a tombstone with the phone number; documented in the demo notice. Flagging it so the owner can reverse it.
+- Started Kiro on task groups 1 to 5.
+- Files: `.kiro/specs/handset-polish/*` (Kiro), `docs/kiro-log.md` (hook-written, Kiro), `docs/claude-code-log.md`.
