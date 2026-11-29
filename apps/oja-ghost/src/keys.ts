@@ -35,6 +35,7 @@ export interface SeedRecord {
 
 export const langKey = (phone: string): string => `oja:lang:${phone}`;
 export const bookKey = (phone: string): string => `oja:book:${phone}`;
+export const bookSeedKey = (phone: string): string => `oja:bookseed:${phone}`;
 export const flowKey = (phone: string): string => `oja:flow:${phone}`;
 export const remKey = (phone: string): string => `oja:rem:${phone}`;
 export const repKey = (phone: string): string => `oja:rep:${phone}`;

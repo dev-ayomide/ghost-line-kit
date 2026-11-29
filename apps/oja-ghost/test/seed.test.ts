@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { MemoryStore, TestClock, type Store } from '@ghostline/kit';
 import { ojaConfig } from '../src/app.config.ts';
-import { bookKey, pxKey, pxLastKey, SEED_KEY } from '../src/keys.ts';
+import { eraseUserData } from '../src/erase.ts';
+import { bookKey, bookSeedKey, pxKey, pxLastKey, SEED_KEY } from '../src/keys.ts';
 import { balanceOf, totalOwed, type Ledger } from '../src/ledger.ts';
 import type { PriceDay } from '../src/prices.ts';
-import { makeEnsureSeeded, seedDemo } from '../src/seed.ts';
+import { makeEnsureSeeded, seedBook, seedPrices } from '../src/seed.ts';
 import { coreTools } from '../src/tools.ts';
 import { lagosDay } from '../src/when.ts';
 
@@ -26,6 +27,7 @@ class CountingStore extends MemoryStore {
 const allKeys = (day: string): string[] => [
   SEED_KEY,
   bookKey(ojaConfig.demo.phone),
+  bookSeedKey(ojaConfig.demo.phone),
   ...ojaConfig.markets.flatMap((m) =>
     ojaConfig.commodities.flatMap((c) => [pxKey(m.id, c.id, day), pxLastKey(m.id, c.id)]),
   ),
@@ -37,12 +39,17 @@ async function dump(store: Store, day: string): Promise<Record<string, unknown>>
   return out;
 }
 
+/** The shared prices plus the built-in number's book, as the old `seedDemo` wrote them. */
+async function seedDemo(store: Store, clock: TestClock): Promise<void> {
+  await seedPrices(store, clock);
+  await seedBook(store, clock, ojaConfig.demo.phone);
+}
 describe('seedDemo', () => {
   it('seeds once: a second call (even on a later day) changes nothing', async () => {
     const store = new CountingStore();
     const clock = new TestClock(T0);
     await seedDemo(store, clock);
-    expect(store.changes).toBe(15 * 2 + 1 + 1);
+    expect(store.changes).toBe(15 * 2 + 1 + 2);
     const before = await dump(store, lagosDay(T0));
     const n = store.changes;
     clock.advance(86_400_000 * 2);
@@ -106,17 +113,17 @@ describe('makeEnsureSeeded', () => {
   it('writes nothing when demo is false', async () => {
     const store = new CountingStore();
     const ensure = makeEnsureSeeded(store, new TestClock(T0), false);
-    await ensure();
-    await ensure();
+    await ensure(ojaConfig.demo.phone);
+    await ensure(ojaConfig.demo.phone);
     expect(store.changes).toBe(0);
   });
 
   it('seeds once when called many times at the same time', async () => {
     const store = new CountingStore();
     const ensure = makeEnsureSeeded(store, new TestClock(T0), true);
-    await Promise.all([ensure(), ensure(), ensure()]);
-    await ensure();
-    expect(store.changes).toBe(15 * 2 + 1 + 1);
+    await Promise.all([ensure(ojaConfig.demo.phone), ensure(ojaConfig.demo.phone), ensure(ojaConfig.demo.phone)]);
+    await ensure(ojaConfig.demo.phone);
+    expect(store.changes).toBe(15 * 2 + 1 + 2);
   });
 
   it('a price call on the seeded store answers with the Demo label', async () => {
@@ -129,5 +136,59 @@ describe('makeEnsureSeeded', () => {
     const reply = String(await price.execute(input));
     expect(reply).toContain('Demo');
     expect(reply).toContain('N82,000');
+  });
+});
+// The cases below are edge cases written from reasoning. A property test did not find them.
+describe('sample book per number (edge cases)', () => {
+  const ME = '+2348011112222';
+  it('seeds nothing for a number when demo is false', async () => {
+    const store = new CountingStore();
+    const tools = coreTools({ store, clock: new TestClock(T0), demo: false, ensureSeeded: makeEnsureSeeded(store, new TestClock(T0), false) });
+    await tools.find((t) => t.name === 'book')!.execute({ phoneNumber: ME, channel: 'sms', text: 'book' });
+    expect(await store.read(bookKey(ME))).toBeUndefined();
+    expect(await store.read(bookSeedKey(ME))).toBeUndefined();
+  });
+  it('does not overwrite a ledger that exists before first use, and still writes the marker', async () => {
+    const store = new MemoryStore();
+    const mine = { v: 1, nextN: 1, debtors: {} };
+    await store.write(bookKey(ME), mine);
+    await seedBook(store, new TestClock(T0), ME);
+    expect(await store.read(bookKey(ME))).toEqual(mine);
+    expect(await store.read(bookSeedKey(ME))).toBeDefined();
+  });
+  it('seeds again after DELETE removed the book and the marker (same process)', async () => {
+    const store = new MemoryStore();
+    const clock = new TestClock(T0);
+    const ensure = makeEnsureSeeded(store, clock, true);
+    await ensure(ME);
+    await eraseUserData(store, ME);
+    expect(await store.read(bookKey(ME))).toBeUndefined();
+    expect(await store.read(bookSeedKey(ME))).toBeUndefined();
+    await ensure(ME);
+    expect(totalOwed((await store.read<Ledger>(bookKey(ME)))!)).toBe(13_700);
+  });
+  it('gives the built-in number the same book as before the change', async () => {
+    const store = new MemoryStore();
+    await makeEnsureSeeded(store, new TestClock(T0), true)(ojaConfig.demo.phone);
+    const book = (await store.read<Ledger>(bookKey(ojaConfig.demo.phone)))!;
+    expect(totalOwed(book)).toBe(13_700);
+    expect(balanceOf(book.debtors['bola']!)).toBe(4_500);
+  });
+  it('retries after a failed seed', async () => {
+    class FailOnce extends MemoryStore {
+      failed = false;
+      override async write<T>(key: string, value: T): Promise<void> {
+        if (!this.failed && key.startsWith('oja:book:')) {
+          this.failed = true;
+          throw new Error('boom');
+        }
+        return super.write(key, value);
+      }
+    }
+    const store = new FailOnce();
+    const ensure = makeEnsureSeeded(store, new TestClock(T0), true);
+    await expect(ensure(ME)).rejects.toThrow();
+    await ensure(ME);
+    expect(await store.read(bookSeedKey(ME))).toBeDefined();
   });
 });

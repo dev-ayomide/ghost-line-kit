@@ -1,7 +1,7 @@
 // DELETE sweep: removes everything the app holds about one Trader. Safe to call twice.
 // The kit calls this after it deletes its own keys. A missing or corrupt record is tolerated.
 import type { Store } from '@ghostline/kit';
-import { bookKey, flowKey, langKey, remKey, repKey, REM_INDEX_KEY, type RepRecord } from './keys.ts';
+import { bookKey, bookSeedKey, flowKey, langKey, remKey, repKey, REM_INDEX_KEY, type RepRecord } from './keys.ts';
 import type { PriceDay } from './prices.ts';
 
 const PX_PREFIX = 'oja:px:';
@@ -35,7 +35,7 @@ export async function eraseUserData(store: Store, phone: string): Promise<void> 
 
   // 2. The Trader's own records and the reminder index entry. The reporter index goes last,
   //    so a failure above can be retried and still finds the reports.
-  for (const key of [langKey(phone), bookKey(phone), flowKey(phone), remKey(phone)]) await store.delete(key);
+  for (const key of [langKey(phone), bookKey(phone), bookSeedKey(phone), flowKey(phone), remKey(phone)]) await store.delete(key);
 
   const index = await store.read<unknown>(REM_INDEX_KEY);
   if (Array.isArray(index) && index.includes(phone)) {

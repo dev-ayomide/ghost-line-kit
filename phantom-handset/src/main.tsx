@@ -5,6 +5,7 @@ import './styles/tokens.css';
 import './styles/phone.css';
 import './styles/motion.css';
 import './styles/trace.css';
+import './styles/chips.css';
 import './styles/landing.css';
 
 const root = document.getElementById('root');

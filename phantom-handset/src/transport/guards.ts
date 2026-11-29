@@ -52,5 +52,10 @@ export function parseSendResponse(raw: unknown): SendResponse | undefined {
     if (m.sessionId !== undefined) msg.sessionId = m.sessionId;
     messages.push(msg);
   }
-  return { messages, trace: filterTraceEvents(raw.trace) };
+  if (raw.rateLimited !== undefined && typeof raw.rateLimited !== 'boolean') return undefined;
+  return {
+    messages,
+    trace: filterTraceEvents(raw.trace),
+    ...(raw.rateLimited === true ? { rateLimited: true as const } : {}),
+  };
 }

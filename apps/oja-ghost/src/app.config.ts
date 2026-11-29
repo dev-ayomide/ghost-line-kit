@@ -490,7 +490,12 @@ export const ojaConfig = {
   } as Readonly<Record<(typeof INTENT_NAMES)[number], string>>,
 
   demo: {
-    /** Same value as `fakeFrom` in phantom-handset/src/config/handset-config.ts (copied, not imported). */
+    /**
+     * The sample book below is copied to every phone number on its first use in demo mode, and is
+     * labelled as demo by the first-reply demo notice. DELETE erases a number's book and its seed
+     * marker. If that number writes again, it gets a fresh sample book, as a new visitor would.
+     */
+    /** The built-in handset number (the scripted replays use it). Same value as `fakeFrom` in phantom-handset/src/config/handset-config.ts (copied, not imported). */
     phone: '+2340000005678',
     book: [
       {

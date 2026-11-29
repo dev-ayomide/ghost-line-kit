@@ -36,8 +36,8 @@ export interface ToolDeps {
   store: Store;
   clock: Clock;
   demo: boolean;
-  /** Seeds the demo data once. Injected so tools do not depend on seed.ts. Default: no-op. */
-  ensureSeeded?: () => Promise<void>;
+  /** Seeds the demo data for one phone number. Injected so tools do not depend on seed.ts. Default: no-op. */
+  ensureSeeded?: (phone: string) => Promise<void>;
 }
 
 export interface HandlerCtx {
@@ -82,7 +82,7 @@ export function defineTool(deps: ToolDeps, name: string, description: string, ha
     inputSchema: Input,
     execute: async (raw: unknown): Promise<string> => {
       const input = Input.parse(raw);
-      if (deps.ensureSeeded) await deps.ensureSeeded();
+      if (deps.ensureSeeded) await deps.ensureSeeded(input.phoneNumber);
       const { lang, firstReply } = await loadLang(deps, input.phoneNumber);
       const reply = await handler({
         phone: input.phoneNumber,

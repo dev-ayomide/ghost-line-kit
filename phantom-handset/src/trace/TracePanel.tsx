@@ -4,6 +4,7 @@ import { handsetConfig } from '../config/handset-config';
 import { selectTraceForView } from '../state/selectors';
 import type { HandsetState } from '../state/reducer';
 import { filterTraceEvents } from './guard';
+import { plainLabel } from './traceLabel';
 const { trace: copy } = handsetConfig.copy;
 export interface TraceGroup {
   id: string;
@@ -116,8 +117,12 @@ export function TracePanel({ groups, reducedMotion }: TracePanelProps) {
                       {g.current ? <span className="trace__current">{copy.current}</span> : null}
                       <span className="trace__time">{formatRelative(ev.at, first)}</span>
                     </div>
-                    <p className="trace__event-title">{ev.title}</p>
-                    <EventBody ev={ev} />
+                    <p className="trace__event-title">{plainLabel(ev, copy.plain)}</p>
+                    <details className="trace__raw">
+                      <summary>{copy.rawDetails}</summary>
+                      <p className="trace__summary">{ev.title}</p>
+                      <EventBody ev={ev} />
+                    </details>
                   </li>
                 );
               }),

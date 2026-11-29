@@ -19,6 +19,7 @@ import type { ChannelAdapter, Clock, LlmProvider, Store, TraceEvent } from '@gho
 import type { HandsetTraceEvent } from '../shared/api.js';
 import { getApps } from './apps.js';
 import type { HandlerApp, HandlerDeps } from './handler.js';
+import { watchLimits } from './limit-watch.js';
 import { RecordingSms } from './recording-sms.js';
 import { KeywordLlmProvider } from './stand-in.js';
 
@@ -49,7 +50,8 @@ export function createDeps(env: Record<string, string | undefined>, shared: Shar
     store = new MemoryStore();
   }
   const clock: Clock = shared.clock ?? new SystemClock();
-  const logger = createLogger(env['NODE_ENV']);
+  const limitHits = new Map<string, true>();
+  const logger = watchLimits(createLogger(env['NODE_ENV']), limitHits);
   const session = new SessionStateMachine({ store, clock });
   const rateLimiter = new RateLimiter({ store, clock });
   const llm: LlmProvider = env['HANDSET_LLM'] === 'bedrock' ? new BedrockProvider() : new KeywordLlmProvider();
@@ -89,6 +91,7 @@ export function createDeps(env: Record<string, string | undefined>, shared: Shar
   return {
     apps,
     collectors,
+    limitHits,
     traceEnabled,
     logger,
     newId: () => randomUUID(),

@@ -7,6 +7,7 @@ dist-server/
 .DS_Store
 coverage/
 # NEVER add .kiro here
+phantom-handset/src/generated/
 infra/dist/
 infra/function.zip
 infra/.live-domain

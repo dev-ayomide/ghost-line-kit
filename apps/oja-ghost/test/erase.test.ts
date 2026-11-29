@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TestClock, type Store } from '@ghostline/kit';
 import { eraseUserData } from '../src/erase.ts';
-import { flowKey, pxKey, remKey, repKey, REM_INDEX_KEY, langKey, bookKey, type RepRecord } from '../src/keys.ts';
+import { flowKey, pxKey, remKey, repKey, REM_INDEX_KEY, langKey, bookKey, bookSeedKey, type RepRecord } from '../src/keys.ts';
+import { makeEnsureSeeded } from '../src/seed.ts';
 import { displayStats, average, type PriceDay } from '../src/prices.ts';
 import { coreTools } from '../src/tools.ts';
 import { lagosDay } from '../src/when.ts';
@@ -135,5 +136,23 @@ describe('report_price index (Requirement 9.4 fix)', () => {
     expect(day.rejected.map((r) => r.id)).toEqual([2]);
     const rep = (await store.read<RepRecord>(repKey(ME)))!;
     expect(rep.reports.map((e) => e.id)).toEqual([2]);
+  });
+});
+// Edge case written from reasoning, not found by a property test.
+describe('eraseUserData with the sample book', () => {
+  it('leaves no key for the number after DELETE, and the other number keeps its book', async () => {
+    const store = new SpyStore();
+    const clock = new TestClock(T0);
+    const tools = coreTools({ store, clock, demo: true, ensureSeeded: makeEnsureSeeded(store, clock, true) });
+    const run = (phone: string) =>
+      tools.find((t) => t.name === 'book')!.execute({ phoneNumber: phone, channel: 'sms', text: 'book' });
+    await run(ME);
+    await run(OTHER);
+    await eraseUserData(store, ME);
+    const mine = store.keys().filter((k) => k.includes(ME));
+    expect(mine).toEqual([]);
+    expect(store.keys().filter((k) => k.includes(OTHER)).sort()).toEqual(
+      [bookKey(OTHER), bookSeedKey(OTHER), langKey(OTHER)].sort(),
+    );
   });
 });

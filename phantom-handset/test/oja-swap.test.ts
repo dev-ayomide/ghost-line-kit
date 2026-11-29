@@ -9,7 +9,7 @@ import { createDeps } from '../server/wire.ts';
 const _assignable: HandsetApp = createOjaGhost();
 void _assignable;
 
-// Not the handset's demo number: that one has a seeded demo book, which would change the balance.
+// Every number gets its own sample book on first use (Bola N4,500), so balances start from that.
 const FROM = '+2340000001234';
 let n = 0;
 
@@ -45,7 +45,7 @@ describe('oja-ghost in the handset', () => {
     expect(replies[3]).toContain('Demo');
     await send('Bola owes 4500', sms);
     await send('Bola paid 2000', sms);
-    expect(await send('book', sms)).toContain('N2,500');
+    expect(await send('book', sms)).toContain('Bola N7,000'); // sample N4,500 + N4,500 - N2,000
   });
 
   it('shares one store and clock between the handler and the app', async () => {

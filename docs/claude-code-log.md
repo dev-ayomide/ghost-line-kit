@@ -304,3 +304,9 @@ Every action Claude Code takes: date, what, why, files.
 ## 2026-11-29: Kiro chat mode set to "Approve for me" (owner's choice)
 - After the screen was unlocked I allowed Kiro's pending read-only command once, then switched the `handset-polish` Kiro chat from "Accept file changes" to "Approve for me", as the owner chose in the question dialog. In that mode Kiro's own rules and a model decide on actions, and Kiro asks the user when unsure; it is the mode the earlier Kiro chats used. I still verify every batch (tests, typecheck, diff) before committing.
 - Files: `docs/claude-code-log.md`.
+
+## 2026-11-29: Verified handset-polish groups 1 to 5 (built by Kiro)
+- Ran `FC_NUM_RUNS=1000 pnpm test` (75 files, 828 tests pass), `pnpm typecheck` (clean, also clean without the gitignored generated stats file, so CI is safe) and `pnpm build`.
+- Checked the dev handset in the browser: example chips, app switcher, plain-word trace ("Understood your message as book", "Reading your debt book"), ITU stat with its source, new-visitor inbox gets replies. No console errors from the app.
+- Allowed one Kiro command once; Kiro's own mode handled the rest. Committed by path. Groups 6 to 9 (hero demo, build strip, budget, Lighthouse) are not built yet.
+- Files: see commit.

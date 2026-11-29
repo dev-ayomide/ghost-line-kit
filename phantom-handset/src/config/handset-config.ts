@@ -25,7 +25,11 @@ export interface AppProfile {
   tagline: string;
   /** Sample first message shown in "try this". */
   helloSms: string;
+  /** Quick_Start_Chips for this app, in order. A dial chip uses the app's own `ussdCode`. */
+  chips: readonly ChipDef[];
 }
+/** One chip as written in config. Text chips hold the message to send. */
+export type ChipDef = { id: string; kind: 'text'; text: string } | { id: string; kind: 'dial' };
 
 export interface HandsetConfig {
   lcd: LcdSize;
@@ -44,7 +48,10 @@ export interface HandsetConfig {
       rejected: string;
       unknownCode: string;
       sessionEnded: string;
+      /** Placeholder: {seconds}. Filled from the server's rate-limit window. */
       rateLimited: string;
+      /** Used when the window is not known yet. */
+      rateLimitedUnknown: string;
       fixtureInvalid: string;
       noMatch: string;
     };
@@ -129,6 +136,8 @@ export interface HandsetConfig {
         useLabel: string;
         sourceLabel: string;
         source: string;
+        /** Where a reader can check the numbers. */
+        sourceUrl: string;
       };
       graveyardTitle: string;
       graveyardIntro: string;
@@ -166,7 +175,30 @@ export interface HandsetConfig {
       duration: string;
       /** Placeholder: {seconds}. */
       relativeTime: string;
+      /** Summary line of the collapsible raw details under each step. */
+      rawDetails: string;
+      /** One plain-English line per step (see src/trace/traceLabel.ts). */
+      plain: {
+        /** Label per tool name. */
+        tools: Readonly<Record<string, string>>;
+        toolFallback: string;
+        resultOk: string;
+        resultFailed: string;
+        /** First match wins. `{1}` is the first capture group, which holds letters and spaces only. */
+        reasoning: readonly { pattern: RegExp; label: string }[];
+        reasoningFallback: string;
+      };
     };
+    chips: {
+      groupLabel: string;
+      /** Placeholder: {code}. */
+      dialLabel: string;
+      /** Shown while a request is in flight. */
+      busyHint: string;
+      /** Shown in scripted mode for a chip that the loaded replay has no answer for. */
+      scriptedHint: string;
+    };
+    switcher: { label: string };
     stage: {
       label: string;
       replayBanner: string;
@@ -232,6 +264,12 @@ export const handsetConfig = {
       smsShortCode: '38400',
       tagline: 'Prices, your debt book and reminders.',
       helloSms: 'Hi',
+      chips: [
+        { id: 'price', kind: 'text', text: 'price rice mile12' },
+        { id: 'owes', kind: 'text', text: 'how much does bola owe' },
+        { id: 'add', kind: 'text', text: 'Bola owes me 5000' },
+        { id: 'dial', kind: 'dial' },
+      ],
     },
     {
       id: 'blackout-line',
@@ -243,6 +281,12 @@ export const handsetConfig = {
       smsShortCode: '38500',
       tagline: 'Official alerts, shelters and I\'m OK check-ins.',
       helloSms: 'ALERTS',
+      chips: [
+        { id: 'zip', kind: 'text', text: '77002' },
+        { id: 'shelter', kind: 'text', text: 'SHELTER' },
+        { id: 'simulate', kind: 'text', text: 'SIMULATE' },
+        { id: 'dial', kind: 'dial' },
+      ],
     },
   ],
 
@@ -256,7 +300,8 @@ export const handsetConfig = {
       rejected: 'Message not accepted. Check it and try again.',
       unknownCode: 'Code not recognised. Check the number and dial again.',
       sessionEnded: 'Session ended. Dial the code again to restart.',
-      rateLimited: 'Too many messages. Wait 1 min and try again.',
+      rateLimited: 'Too many messages. Wait {seconds} seconds and try again.',
+      rateLimitedUnknown: 'Too many messages. Wait a little and try again.',
       fixtureInvalid: 'Replay file is not valid. Fix it or use live mode.',
       noMatch: 'No scripted reply for that. Try one of these:',
     },
@@ -356,6 +401,10 @@ export const handsetConfig = {
       subPitch: 'AI agents that answer by SMS and USSD on a $10 feature phone with no internet.',
       tryIt: 'Try it',
       stats: {
+        // Source: ITU Facts and Figures 2023, "Mobile phone ownership". For the Africa region it says
+        // 63 per cent of the population own a mobile phone and 37 per cent use the Internet.
+        // https://www.itu.int/itu-d/reports/statistics/2023/10/10/ff23-mobile-phone-ownership/
+        // Checked against the page on 2026-11-29. Newer ITU editions give other numbers.
         text: 'In Africa, 63% of people own a mobile phone, but only 37% use the internet.',
         ownPercent: 63,
         usePercent: 37,
@@ -363,6 +412,7 @@ export const handsetConfig = {
         useLabel: 'use the internet',
         sourceLabel: 'Source',
         source: 'ITU 2023',
+        sourceUrl: 'https://www.itu.int/itu-d/reports/statistics/2023/10/10/ff23-mobile-phone-ownership/',
       },
       graveyardTitle: 'The graveyard of dead phones',
       graveyardIntro: 'Smartphones fall back to plain SMS when the data goes. Try the one phone that never died.',
@@ -400,7 +450,7 @@ export const handsetConfig = {
     },
 
     trace: {
-      panelTitle: 'Agent trace',
+      panelTitle: 'What the agent is doing',
       empty: 'No trace for this message',
       splitToggle: 'Split view',
       activeMarker: 'Shown on phone',
@@ -415,7 +465,47 @@ export const handsetConfig = {
       failed: 'failed',
       duration: '{ms} ms',
       relativeTime: '+{seconds} s',
+      rawDetails: 'Raw details',
+      plain: {
+        tools: {
+          menu: 'Showing the menu',
+          help: 'Showing help',
+          step: 'Following your menu choice',
+          price: 'Looking up a price',
+          report_price: 'Saving a price you reported',
+          ledger: 'Updating your debt book',
+          book: 'Reading your debt book',
+          remind: 'Setting a reminder',
+          reminders: 'Listing your reminders',
+          language: 'Changing the language',
+          alerts: 'Fetching official alerts',
+          alerts_next: 'Fetching more alerts',
+          shelter: 'Finding a shelter',
+          checkin: 'Recording an I\'m OK check-in',
+          family: 'Updating your family list',
+          simulate: 'Switching simulation mode',
+          consent: 'Saving your consent',
+        },
+        toolFallback: 'Running a step',
+        resultOk: 'Got the answer',
+        resultFailed: 'That step failed',
+        reasoning: [
+          { pattern: /^Keyword ([A-Za-z]{1,12}) handled$/, label: 'Handling the {1} command' },
+          { pattern: /^Rate limit reached$/, label: 'Too many messages, so this one was held back' },
+          { pattern: /^Sending the rest of a long reply$/, label: 'Sending the rest of a long reply' },
+          { pattern: /^Understood as "([A-Za-z_ ]{1,30})"$/, label: 'Understood your message as "{1}"' },
+          { pattern: /^Not understood/, label: 'Did not understand, so suggesting HELP' },
+        ],
+        reasoningFallback: 'Working on it',
+      },
     },
+    chips: {
+      groupLabel: 'Try an example',
+      dialLabel: 'Dial {code}',
+      busyHint: 'Waiting for the reply.',
+      scriptedHint: 'Needs live mode.',
+    },
+    switcher: { label: 'Choose an app' },
     stage: {
       label: 'Phone stage',
       replayBanner: 'Scripted replay, not a live alert',

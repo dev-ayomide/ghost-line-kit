@@ -11,8 +11,8 @@
     "build": "pnpm -r --if-present build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm typecheck",
-    "test": "vitest run",
-    "test:pbt": "FC_NUM_RUNS=1000 vitest run --passWithNoTests pbt",
+    "test": "node phantom-handset/scripts/write-stats.mjs && vitest run",
+    "test:pbt": "node phantom-handset/scripts/write-stats.mjs && FC_NUM_RUNS=1000 vitest run --passWithNoTests pbt",
     "fixtures:record": "RECORD_FIXTURES=1 vitest run phantom-handset/test/fixtures-drift.test.ts"
   },
   "devDependencies": {

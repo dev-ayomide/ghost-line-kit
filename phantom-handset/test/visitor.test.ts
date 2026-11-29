@@ -198,8 +198,11 @@ describe('two visitors on the live server do not share anything', () => {
   it('one visitor\'s debt book is not another\'s', async () => {
     const { send } = rig();
     await send('oja-ghost', A, 'Bola owes 4500');
-    expect((await send('oja-ghost', A, 'book')).text).toContain('N4,500');
-    expect((await send('oja-ghost', B, 'book')).text).not.toContain('N4,500');
+    // Each number starts with its own copy of the sample book (Bola N4,500). A adds N4,500.
+    expect((await send('oja-ghost', A, 'book')).text).toContain('Bola N9,000');
+    const b = (await send('oja-ghost', B, 'book')).text;
+    expect(b).toContain('Bola N4,500');
+    expect(b).not.toContain('N9,000');
   });
 
   it('one visitor\'s Simulation does not mark another\'s replies', async () => {

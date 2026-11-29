@@ -114,6 +114,10 @@ export type HandsetAction =
   | { type: 'call'; at: number }
   | { type: 'end' }
   | { type: 'selectApp'; appId: string }
+  /** A Quick_Start_Chip: put the text on the Write screen. The hook then plans the same send as the Call key. */
+  | { type: 'quickSend'; text: string }
+  /** A dial chip: put the code on the Dial screen. The hook then plans the same dial as the Call key. */
+  | { type: 'quickDial'; code: string }
   | { type: 'openScreen'; screen: Screen }
   | { type: 'ussd/sent'; appId: string; request: SendRequest; at: number }
   | { type: 'ussd/reply'; appId: string; response: SendResponse; at: number }
@@ -456,6 +460,19 @@ function selectApp(state: HandsetState, appId: string, config: HandsetConfig): H
   return { ...go(state, 'home'), activeApp: appId, notice: undefined };
 }
 
+/**
+ * A chip moves to Write or Dial with its text in place, as if the keys had been pressed. It is
+ * ignored while a request is in flight, so a double click sends once. An open USSD session on
+ * screen ends first, as when End is pressed.
+ */
+function quick(state: HandsetState, target: 'compose' | 'dial', value: string, config: HandsetConfig): HandsetState {
+  if (state.busy) return state;
+  const s = state.screen === 'ussd' ? clearUssd(state, state.activeApp) : state;
+  const next = { ...go(s, target), notice: undefined };
+  return target === 'compose'
+    ? { ...next, compose: { text: [...value].filter(isComposable).join('') } }
+    : { ...next, dial: value.slice(0, config.dialMaxLen) };
+}
 function setMode(state: HandsetState, mode: Mode): HandsetState {
   if (mode === state.mode) return state;
   // A session belongs to one transport, so switching drops all open sessions.
@@ -665,6 +682,10 @@ export function reduce(
       return onInput(state, action, config);
     case 'selectApp':
       return selectApp(state, action.appId, config);
+    case 'quickSend':
+      return quick(state, 'compose', action.text, config);
+    case 'quickDial':
+      return quick(state, 'dial', action.code, config);
     case 'openScreen': {
       if (action.screen === 'message') return state;
       if (action.screen === 'ussd' && !sliceOf(state, state.activeApp).ussd) return state;

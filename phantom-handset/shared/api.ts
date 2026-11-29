@@ -29,6 +29,8 @@ export type HandsetTraceEvent = Omit<TraceEvent, 'messageId'>;
 export interface SendResponse {
   messages: Pick<OutboundMessage, 'text' | 'endSession' | 'sessionId'>[];
   trace: HandsetTraceEvent[];
+  /** Present (true) when the kit's rate limiter refused this message or dropped its reply. */
+  rateLimited?: true;
 }
 
 export interface ApiError {

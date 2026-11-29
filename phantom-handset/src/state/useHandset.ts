@@ -10,7 +10,9 @@ import type { Fixture } from '../fixtures/schema';
 import { LiveTransport, readTokenFromHash } from '../transport/live';
 import { ScriptedTransport } from '../transport/scripted';
 import { TransportError, type HandsetTransport, type TransportErrorKind } from '../transport/types';
-import { planForAction, type Plan } from './plan';
+import type { Plan } from './plan';
+import { planFor } from './plan-action';
+import { rateLimitedMessage } from './rateLimit';
 import { initialState, reduce, type HandsetAction, type HandsetState, type Mode } from './reducer';
 import { selectLcdView, type LcdView } from './selectors';
 import { useSessionTimer } from './useSessionTimer';
@@ -45,6 +47,8 @@ export interface ExecutePlanDeps {
   now: () => number;
   /** Adjusts the request that goes over the wire. The reducer still sees the original. */
   prepare?: (request: SendRequest) => SendRequest;
+  /** The server's rate-limit window, for the "wait N seconds" line. Unknown until config loads. */
+  rateLimitWindowMs?: () => number | undefined;
 }
 
 /**
@@ -68,6 +72,14 @@ export async function executePlan(
   );
   try {
     const response = await deps.transport.send(deps.prepare ? deps.prepare(request) : request);
+    if (response.rateLimited) {
+      // The kit dropped the reply on purpose. Say so instead of showing an empty phone.
+      const message = rateLimitedMessage(handsetConfig.copy.errors, deps.rateLimitWindowMs?.());
+      dispatch(
+        isUssd ? { type: 'ussd/error', appId, message } : { type: 'sms/error', appId, message },
+      );
+      return undefined;
+    }
     if (isUssd) {
       dispatch({ type: 'ussd/reply', appId, response, at: now() });
     } else {
@@ -183,6 +195,8 @@ export function useHandset(): UseHandset {
   const [lastError, setLastError] = useState<HandsetError | undefined>(undefined);
 
   const mode = state.mode;
+  const windowMsRef = useRef<number | undefined>(undefined);
+  windowMsRef.current = serverConfig?.limits.rateLimit.windowMs;
   useEffect(() => {
     let cancelled = false;
     setServerConfig(undefined);
@@ -208,7 +222,7 @@ export function useHandset(): UseHandset {
   const act = useCallback(
     async (input: ActAction): Promise<void> => {
       const action = withAt(input, now);
-      const plan = planForAction(stateRef.current, action, handsetConfig);
+      const plan = planFor(stateRef.current, action, handsetConfig);
       dispatch(action);
       if (plan.kind !== 'ussd' && plan.kind !== 'sms') return;
       const transportMode = stateRef.current.mode;
@@ -217,6 +231,7 @@ export function useHandset(): UseHandset {
         dispatch,
         now,
         prepare: preparerFor(transportMode, boot.visitor),
+        rateLimitWindowMs: () => windowMsRef.current,
       });
       setLastError(err ? { kind: err.kind, message: err.userMessage } : undefined);
     },

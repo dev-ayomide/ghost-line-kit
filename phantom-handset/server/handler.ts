@@ -34,6 +34,8 @@ export interface HandlerDeps {
   apps: ReadonlyMap<string, HandlerApp>;
   /** Trace events per messageId. wire.ts's onTrace pushes into these arrays. */
   collectors: Map<string, HandsetTraceEvent[]>;
+  /** Message ids that the kit's rate limiter refused. wire.ts fills it. Independent of trace. */
+  limitHits: Map<string, true>;
   /** Whether trace collection is on (false when HANDSET_TRACE=off). */
   traceEnabled: boolean;
   logger: SafeLogger;
@@ -139,11 +141,13 @@ export function createHandler(deps: HandlerDeps): (req: HandlerRequest) => Promi
           ...(m.sessionId !== undefined ? { sessionId: m.sessionId } : {}),
         })),
         trace: [...events],
+        ...(deps.limitHits.has(messageId) ? { rateLimited: true as const } : {}),
       };
       log('HANDSET_REPLIED', messageId, inbound.from, collected.reduce((n, m) => n + m.text.length, 0));
       return reply(200, body);
     } finally {
       deps.collectors.delete(messageId);
+      deps.limitHits.delete(messageId);
     }
   }
 

@@ -77,7 +77,7 @@ function Atmosphere() {
   );
 }
 
-function Stat() {
+export function Stat() {
   const s = land.stats;
   return (
     <figure className="stat">
@@ -102,7 +102,7 @@ function Stat() {
       <figcaption className="stat__caption">
         <span className="stat__text">{s.text}</span>{' '}
         <span className="stat__source">
-          {s.sourceLabel}: {s.source}
+          {s.sourceLabel}: <a href={s.sourceUrl}>{s.source}</a>
         </span>
       </figcaption>
     </figure>

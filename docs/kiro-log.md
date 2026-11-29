@@ -6,3 +6,5 @@ One entry per day: date, Kiro feature used, what it did, screenshot path.
 ## 2026-11-29
 - handset-polish/requirements.md: created, 10 requirements (chips, app switcher, hero demo, trace labels, stats strip, statistic source, performance, rate-limit line, per-number sample book)
 - handset-polish/design.md: created, 9 component sections, error table, test table (required and optional), traceability, 11 decisions for the owner
+- handset-polish/tasks.md: created, 9 task groups (rate limit, per-number book, stat source and stats, chips and switcher, trace labels, hero demo, strip, performance, checkpoint), optional tasks starred
+- handset-polish/tasks.md: ticked 1.1-1.5, 2.1-2.4, 3.1-3.6, 4.1-4.5, 5.1-5.2; added "Implementation notes" section (6 bullets on differences from design.md)
