@@ -295,3 +295,8 @@ Every action Claude Code takes: date, what, why, files.
 - Owner decisions: I accepted all 11 of Kiro's recommendations on the owner's earlier standing instruction to continue ("continue", "approve the necessary"). The one with a privacy angle is decision 3: after DELETE, a later write re-seeds the demo book as a new visitor, instead of keeping a tombstone with the phone number; documented in the demo notice. Flagging it so the owner can reverse it.
 - Started Kiro on task groups 1 to 5.
 - Files: `.kiro/specs/handset-polish/*` (Kiro), `docs/kiro-log.md` (hook-written, Kiro), `docs/claude-code-log.md`.
+
+## 2026-11-29: Write-up updated with real hook and agent facts; screen locked again
+- Rewrote the "Custom agents" and "Agent hooks" sections of `docs/submission/kiro-writeup.md` from what exists and what was observed (Spec Auditor results and commit `43bd56f`; hook files; the spec-change hook fired once for the new `handset-polish` files and not for earlier edits; two hooks run fine from the command line but were not watched firing in the IDE; the USSD Menu Designer has not been used on a real feature).
+- The owner chose, via the question dialog, to switch the new Kiro chat to "Approve for me" mode to avoid per-command prompts. I could not apply it: the Mac screen locked again (loginwindow was frontmost), and I cannot unlock it. Kiro's batch (handset-polish groups 1 to 5) is waiting on a pending prompt until the screen is unlocked.
+- Files: `docs/submission/kiro-writeup.md`, `docs/claude-code-log.md`.

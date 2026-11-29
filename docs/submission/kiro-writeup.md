@@ -58,11 +58,25 @@ Other regression tests in the repo were found by reasoning or by manual use, and
 
 ## Custom agents
 
-**Not used yet.** `.kiro/agents/` does not exist. The plan names a "USSD Menu Designer" and a "Spec Auditor". [UPDATE: describe them with links if they get built; otherwise delete this section's plan sentence.]
+Two custom agents in [`.kiro/agents/`](../../.kiro/agents/), written by Kiro and both read-only (write and shell are denied in their permission rules):
+
+- [`spec-auditor.md`](../../.kiro/agents/spec-auditor.md): checks that every acceptance criterion in a spec has a task and a test, and that every criterion asking for a property-based test has a real property.
+- [`ussd-menu-designer.md`](../../.kiro/agents/ussd-menu-designer.md): turns a feature idea into a USSD menu tree and counts every screen against the limits in `kit/src/limits.ts` (140-character screens, 5 options).
+
+What the Spec Auditor actually did: on 2026-11-29 Kiro ran it on `blackout-line`. It reported real gaps, which Kiro then fixed on the owner's instruction: three safety-relevant behaviours whose tests were optional and unwritten (alerts never fetched in demo or simulation mode, family invitations, the DELETE sweep), two places where the spec text did not match the code, tests called "regression" that came from reasoning and not from fast-check, and a task ticked with no record. The new tests are `apps/blackout-line/test/sources.test.ts`, `invite.test.ts` and `erase.test.ts`; the naming rule is now in `.kiro/steering/tech.md` ("Name tests honestly"). The commit is `43bd56f`.
+
+Not done: the USSD Menu Designer has not been used on a real feature yet, and we have not compared it in the IDE and the CLI.
 
 ## Agent hooks
 
-**Not used yet.** `.kiro/hooks/` does not exist. The plan lists four hooks (property tests on save in the format module, an import-boundary check for `apps/**`, a spec-change log hook, fixture regeneration). The import boundary is currently enforced by tests (`kit/test/encapsulation.test.ts` and the app import checks) rather than a Kiro hook. [UPDATE if hooks get built.]
+Seven small files in [`.kiro/hooks/`](../../.kiro/hooks/) define four behaviours, each running one fixed command and nothing else:
+
+- property tests on save in `kit/src/format/**` (`format-property-tests-on-save.json`);
+- an import-boundary check for `apps/**` on create and on save (`check-app-imports-on-*.json`, with `check-app-imports.mjs`);
+- a one-line factual log entry when a spec file is created or saved (`spec-change-log-on-*.json`, append-only to `docs/kiro-log.md`);
+- a scripted-fixture drift check (`fixture-drift-check-on-save.json`).
+
+What we observed, honestly: the spec-change hook fired when Kiro created the `handset-polish` spec files on 2026-11-29 and appended two factual lines to `docs/kiro-log.md` (its commands needed one approval each). It did not fire for earlier spec edits made by Kiro's own agent that same day, and we did not find out why. The import check script and the fixture drift test were run from the command line and pass; we did not watch those two hooks fire inside the IDE. The import boundary is also enforced by tests (`kit/test/encapsulation.test.ts`).
 
 ## MCP
 
