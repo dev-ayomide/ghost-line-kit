@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { resolveErrorCopy, type ErrorCopy } from '../errors.js';
 import { LIMITS } from '../limits.js';
 
 /** A tool the agent may call. `execute` receives the validated, parsed input. */
@@ -23,8 +24,21 @@ function capped(message: string): string {
   return message.slice(0, LIMITS.reply.errorMaxLength);
 }
 
+export interface ToolRegistryOptions {
+  /** Optional replacements for the registry's three messages (K2). Validated like a KitError text. */
+  errorCopy?: Pick<ErrorCopy, 'unknownTool' | 'invalidInput' | 'toolFailed'>;
+}
 export class ToolRegistry {
   private readonly tools = new Map<string, Tool>();
+  private readonly unknownToolMessage: string;
+  private readonly invalidInputMessage: string;
+  private readonly failedMessage: string;
+  constructor(options: ToolRegistryOptions = {}) {
+    const copy = resolveErrorCopy(options.errorCopy);
+    this.unknownToolMessage = copy.unknownTool ?? UNKNOWN_TOOL_MESSAGE;
+    this.invalidInputMessage = copy.invalidInput ?? INVALID_INPUT_MESSAGE;
+    this.failedMessage = copy.toolFailed ?? FAILED_MESSAGE;
+  }
 
   register(tool: Tool): void {
     if (typeof tool.name !== 'string' || tool.name.trim() === '') {
@@ -50,22 +64,22 @@ export class ToolRegistry {
 
   async invoke(name: string, input: unknown): Promise<ToolResult> {
     const tool = this.tools.get(name);
-    if (!tool) return { ok: false, userMessage: capped(UNKNOWN_TOOL_MESSAGE) };
+    if (!tool) return { ok: false, userMessage: capped(this.unknownToolMessage) };
 
     let parsed: unknown;
     try {
       const result = tool.inputSchema.safeParse(input);
-      if (!result.success) return { ok: false, userMessage: capped(INVALID_INPUT_MESSAGE) };
+      if (!result.success) return { ok: false, userMessage: capped(this.invalidInputMessage) };
       parsed = result.data;
     } catch {
-      return { ok: false, userMessage: capped(INVALID_INPUT_MESSAGE) };
+      return { ok: false, userMessage: capped(this.invalidInputMessage) };
     }
 
     try {
       const output = await tool.execute(parsed);
       return { ok: true, output };
     } catch {
-      return { ok: false, userMessage: capped(FAILED_MESSAGE) };
+      return { ok: false, userMessage: capped(this.failedMessage) };
     }
   }
 }

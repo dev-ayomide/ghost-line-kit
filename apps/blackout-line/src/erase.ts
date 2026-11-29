@@ -1,0 +1,3 @@
+// eraseUserData: the DELETE sweep (I/O).
+// Placeholder until its task in .kiro/specs/blackout-line/tasks.md.
+export {};

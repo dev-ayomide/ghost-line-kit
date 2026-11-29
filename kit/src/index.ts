@@ -48,7 +48,7 @@ export { WEBHOOK_SECRET_PARAM, verifyWebhookSecret } from './channels/webhook-au
 export { IntentSchema, UNRECOGNIZED_INTENT, serializeIntent, parseIntent } from './agent/intent.js';
 export type { Intent } from './agent/intent.js';
 export { ToolRegistry } from './agent/tool-registry.js';
-export type { Tool, ToolResult } from './agent/tool-registry.js';
+export type { Tool, ToolResult, ToolRegistryOptions } from './agent/tool-registry.js';
 export { LlmError } from './agent/llm-provider.js';
 export type { LlmProvider } from './agent/llm-provider.js';
 export { BedrockProvider } from './agent/bedrock-provider.js';
@@ -62,6 +62,7 @@ export { DynamoStore } from './store/dynamo-store.js';
 
 // Errors
 export { KitError, toUserMessage, internalErrorCode } from './errors.js';
+export type { ErrorCopy } from './errors.js';
 
 // Rate limiting
 export { checkRateLimit, RateLimiter } from './rate-limiter.js';
@@ -72,7 +73,7 @@ export { ProductionLogger, DevLogger, createLogger } from './logger.js';
 export type { SafeLogger } from './logger.js';
 
 // Subscription
-export { isSubscribed } from './subscription.js';
+export { isSubscribed, hasStopped } from './subscription.js';
 
 // Message processor
 export { MessageProcessor, DEFAULT_PROCESSOR_COPY } from './processor.js';

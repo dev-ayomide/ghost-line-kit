@@ -13,7 +13,7 @@ Required tests: **P1**, **P2**, **P3** (User-Agent), **P4** (Simulation marker),
 
 The app imports only from `@ghostline/kit`, `zod` and relative files. `zod` for `apps/blackout-line` is recorded in `.kiro/steering/tech.md` (2026-11-21). No other dependency is added. The app reads no environment variable. No test calls a network. No task edits `docs/kiro-log.md`.
 
-**Blocked task:** 4.1 (the demo ZIP table) needs your answer before it starts. See "Question for the owner" at the end of this file. The groups after it can be built meanwhile, because every test uses an injected `locateZip` with fictional points and never the real table. Task 12.1 (checkpoint) needs 4.1 done.
+**Status:** tasks 1.1 to 5.4 are done (the starred tasks 3.2 and 4.3 were skipped). Task 4.1 was unblocked by the owner's answer (option 2, see the end of this file).
 
 Run each test file with `pnpm vitest run <path>`. Property tests are named `*.pbt.test.ts`, so `pnpm test:pbt` finds them.
 
@@ -23,46 +23,46 @@ Run each test file with `pnpm vitest run <path>`. Property tests are named `*.pb
 
 Both amendments are approved (2026-11-21). Each needs a kit test and must not change behaviour for existing apps, including Oja Ghost. If an existing test fails because of an amendment, stop and ask the owner. Do not edit that test.
 
-- [ ] 1.1 K1: export `hasStopped` and make STOP durable
+- [x] 1.1 K1: export `hasStopped` and make STOP durable
   - In `kit/src/subscription.ts` add `hasStopped(store, phoneNumber)`: `true` only when `user:<phone>` exists and `subscribed === false`. It never writes and lets a `StoreError` propagate. `isSubscribed` is unchanged
   - In `kit/src/processor.ts`, `handleKeyword('STOP')`: when there is no user record, write `{ subscribed: false }` and still return `copy.notSubscribed` (the reply text does not change). The existing branch for a subscribed user is unchanged. START and DELETE are unchanged
   - Add `export { hasStopped } from './subscription.js';` to `kit/src/index.ts`
   - _Requirements: blackout-line 6.7, 6.11; design K1_
-- [ ] 1.2 Write the required test `kit/test/stop-record.test.ts`
+- [x] 1.2 Write the required test `kit/test/stop-record.test.ts`
   - With `kit/test/processor-helpers.ts`: a number with no record sends STOP, then `hasStopped` is `true`, `isSubscribed` is `false`, and the reply is still `DEFAULT_PROCESSOR_COPY.notSubscribed`. A second STOP gives the same reply
   - A later ordinary message from that number is ignored (no reply), as for any unsubscribed number. START then makes `isSubscribed` `true` and `hasStopped` `false`
   - Sequence for a number that wrote first: message, STOP, START, DELETE. `hasStopped` is `false`, `true`, `false`, `false`. After DELETE no `user:` record exists
   - A number that never wrote has `hasStopped` `false`. A store whose `read` rejects makes `hasStopped` reject. `hasStopped` never writes (spy on `store.write`)
   - `kit/test/stop-delete.test.ts` and `kit/test/subscription.test.ts` pass unchanged
   - _Requirements: blackout-line 6.7, 6.11; design K1_
-- [ ] 1.3 K2: add an optional `errorCopy`
+- [x] 1.3 K2: add an optional `errorCopy`
   - In `kit/src/errors.ts` export `ErrorCopy` with optional `generic`, `invalidInput`, `unavailable` and `rateLimited`. Add an optional second argument to `toUserMessage(err, errorCopy?)`. A supplied text passes the same `assertSafeUserMessage` checks (GSM-7, at most `LIMITS.reply.errorMaxLength`, a recovery action word, no internal detail) or the call throws at construction time. Defaults are the current texts
   - In `kit/src/agent/tool-registry.ts` add an optional constructor argument `{ errorCopy?: { unknownTool?: string; invalidInput?: string; toolFailed?: string } }` with the same validation. `new ToolRegistry()` behaves as today
   - In `kit/src/processor.ts` add `errorCopy?: ErrorCopy` to `MessageProcessorConfig`, validate it in the constructor like `copy`, and pass it to `toUserMessage` in `failure()` and for the rate-limit reply
   - Export the `ErrorCopy` type from `kit/src/index.ts`. Do not change any default text
   - _Requirements: blackout-line 10.8; design K2_
-- [ ] 1.4 Write the required test `kit/test/error-copy.test.ts`
+- [x] 1.4 Write the required test `kit/test/error-copy.test.ts`
   - Without `errorCopy`, every error text is byte-for-byte what it is today (compare with the constants exported through `toUserMessage` and `ToolRegistry.invoke`)
   - With `errorCopy`, a store failure, a rate-limited number, an unknown tool, a tool that throws, and invalid tool input each reply with the supplied text on SMS
   - A supplied text that is not GSM-7, is over `LIMITS.reply.errorMaxLength`, has no recovery word, or looks like a stack trace makes the constructor throw
   - _Requirements: blackout-line 10.8; design K2_
-- [ ] 1.5 Checkpoint: kit amendments
+- [x] 1.5 Checkpoint: kit amendments
   - Run `pnpm test` and `pnpm typecheck`. All existing kit, Oja Ghost and phantom-handset tests pass unchanged
   - Append a short "Amendment 2026-11-21 (blackout-line)" note to `.kiro/specs/kit-core/design.md` for `hasStopped`, the durable STOP, and `errorCopy`, and point to this spec
 
 ### 2. App scaffold, config and the User-Agent test
 
-- [ ] 2.1 Scaffold the package
+- [x] 2.1 Scaffold the package
   - In `apps/blackout-line/package.json` add `zod` to `dependencies` with the same range as `kit` (`^4.6.7`), and add `"exports": { ".": "./src/index.ts" }` as in `apps/oja-ghost/package.json`. Run `pnpm install` and confirm no other package changes
   - Create the empty files listed in design.md "File layout", each with a one-line comment saying what it will hold. Keep `src/index.ts` as it is until task 11. Keep `test/smoke.test.ts`
   - _Requirements: blackout-line 1.1, 1.8_
-- [ ] 2.2 Write `app.config.ts`, `copy.ts`, `keys.ts` and `window.ts`
+- [x] 2.2 Write `app.config.ts`, `copy.ts`, `keys.ts` and `window.ts`
   - `blackoutConfig`: id, name, `*385#`, `38500`, `MENU`, `ALERTS`; the User-Agent `BlackoutLine/1.0 (GhostLineKit open source)`; the three source lines (live, demo, simulation), the Official_Line, `NWS gave no instruction.`, and `generic` safety lines per severity; `limits` (family 5, invitations 5 per day per Person, 2 per day per recipient, 7-day expiry and no-repeat, 3 `OK` and 6 `HELP` per hour, dedupe 30 s, 3 send tries, reverse-index cap 20, cache 2 min, stale 15 min, fetch timeout 8000 ms, 10 alerts, page 3, shelter distance 50 miles, Simulation 60 min, minimum action 40 characters); `words` (`ok`, `help`, `alerts`, `shelter`, `next`, `family`, `simulate`, `yes`, `no`); `intentNames` and `intentTool`; the emergency number `911` and the `211` hint; the simulation point
   - `copy`: one flat `Messages` object typed by an interface, so a missing key is a compile error. English only. All GSM-7, no emoji, no joke, no Halloween wording. `processorCopy` (every field says `MENU`, not `HELP`, at most 160 characters) and `nextStep` (`Send MENU for options`) and `errorCopy` (K2, texts that say `MENU`)
   - `fill(template, values)` in `copy.ts`. `keys.ts` has the key builders and record types from the design data model. `window.ts` has `slide(times, now, windowMs, max)`
   - Leave the demo ZIP table and the shelter list empty. Tasks 4.1 and 4.2 fill them
   - _Requirements: blackout-line 1.6, 1.7, 4.1, 4.2, 10.8, 10.9, 10.12_
-- [ ] 2.3 Write `checkConfig()` and the required User-Agent test (P3)
+- [x] 2.3 Write `checkConfig()` and the required User-Agent test (P3)
   - `checkConfig()` runs inside `createBlackoutLine` and throws when: a template or static string is not GSM-7 or is too long, `processorCopy` or `errorCopy` or `nextStep` is over its limit, any text names `HELP` as a way to get options, a source line or the Official_Line is missing, or any channel budget is below `minBudget` (design "summary.ts")
   - Required test `apps/blackout-line/test/user-agent.test.ts`: the configured User-Agent matches `^[A-Za-z]+/\d+(\.\d+)* \([A-Za-z ]+\)$`, contains no `@`, contains no run of 7 or more digits, and contains no `http`
   - Example test in the same file: `checkConfig()` passes on the real config and throws on a copy with a `HELP` option text, a curly quote, or a User-Agent with an email
@@ -70,7 +70,7 @@ Both amendments are approved (2026-11-21). Each needs a kit test and must not ch
 
 ### 3. Text, ZIP and phone
 
-- [ ] 3.1 Implement `text.ts`, `zip.ts` and `phone.ts`
+- [x] 3.1 Implement `text.ts`, `zip.ts` and `phone.ts`
   - `toGsm7`, `collapse`, `cutAtWord` as in design.md "text.ts": whitelist output, no URLs, idempotent, never throws. `parseZip`. `normalisePhone`, `lastFour`, `validLabel`
   - _Requirements: blackout-line 2.4, 2.1, 6.1, 6.10, 9.6_
 - [ ]* 3.2 Write property tests in `apps/blackout-line/test/text.pbt.test.ts` and `phone.pbt.test.ts`
@@ -80,13 +80,13 @@ Both amendments are approved (2026-11-21). Each needs a kit test and must not ch
 
 ### 4. Demo data
 
-- [ ] 4.1 **BLOCKED: needs the owner's answer.** Fill the demo ZIP table with verified entries only
-  - Do not start this task, and do not write any coordinate from memory, until the owner has answered the question at the end of this file
+- [x] 4.1 Fill the demo ZIP table with verified entries only (owner chose option 2: `apps/blackout-line/data/demo-zips.csv`, 33 ZIPs)
+  - Done from the owner's file only (`data/demo-zips.csv`, the US Census 2024 Gazetteer ZCTA). The rows are embedded in `app.config.ts`, which never reads the CSV at runtime. The `state` column is not from the Census file, and the code comments say so
   - Fill `blackoutConfig.demoZips` with `{ lat, lon, state, source }` entries, points rounded to 2 decimals, each checked against the named public source (the Census ZCTA gazetteer, with the file name and year in `source`). Include the two demo-feed ZIPs and the three shelter-area ZIPs. Add other ZIPs only if they are verified. An entry that cannot be verified is left out
   - Implement the default `locateZip` as a lookup in the table. Label the table in code as demo coverage, not full US coverage
   - Example test `apps/blackout-line/test/zip-table.test.ts`: every key is a 5-digit ZIP, every latitude is in 17 to 72, every longitude is in -180 to -65, every `source` is non-empty, and the demo-feed and shelter-area ZIPs are present
   - _Requirements: blackout-line 2.16, 3.2, 5.1; design "Demo ZIP table"_
-- [ ] 4.2 Write the demo shelter list and `geo.ts`
+- [x] 4.2 Write the demo shelter list and `geo.ts`
   - 9 fictional Shelters in 3 areas, from `Demo Shelter AAA-1` style names and `100 Example St` style addresses, each with an id, a capacity note and a point computed as a small fixed offset (a few miles) from a verified area ZIP point of task 4.1. Nothing may match a real place. The default `shelters` source carries the label `DEMO shelter list, not real. Do not travel to it.`
   - `distanceMiles` and `nearestShelter` as in design.md "geo.ts" (ties to the lower id, empty list gives `undefined`)
   - Depends on task 4.1 for the anchor points. `geo.ts` itself can be written first and tested with fictional points
@@ -97,16 +97,16 @@ Both amendments are approved (2026-11-21). Each needs a kit test and must not ch
 
 ### 5. NWS parsing and alert summaries (P1)
 
-- [ ] 5.1 Implement `nws.ts`
+- [x] 5.1 Implement `nws.ts`
   - The zod schemas, `parseAlerts`, `activeAlerts` and `formatUntil` as in design.md. Unknown fields are ignored. A failing feature is counted. `shapeOk` is `false` for a missing `features` array or when every feature fails. `Test`, `Exercise`, `Draft` and `Cancel` are removed. An alert with no `expires` and no `ends` is kept. Sort by severity, then earliest end, then id
   - _Requirements: blackout-line 2.2, 2.13_
-- [ ] 5.2 Implement `summary.ts`
+- [x] 5.2 Implement `summary.ts`
   - `actionText`, `cutAction`, `summariseAlert`, `minBudget`, `planPage` and `renderAlerts` exactly as in design.md "summary.ts". `summariseAlert` reads every field through a `typeof` check and never throws. The tail (source and Official_Line) is always present. Context is dropped from the end first. USSD shows only the top alert and drops the hint when it would push the budget below `minBudget`
   - _Requirements: blackout-line 2.3, 2.5, 2.6, 2.7, 2.8, 2.9, 10.5_
-- [ ] 5.3 Write the generators in `apps/blackout-line/test/gen.ts`
+- [x] 5.3 Write the generators in `apps/blackout-line/test/gen.ts`
   - `genText`, `genAlert`, `genCtx`, `genBudget`, `genPhone` and `genFamily` as in design.md "Generators". Alert text includes newlines, tabs, URLs, curly quotes, accents, emoji, right-to-left marks, null characters and the empty string. `instruction` is missing or `null` in about a third of cases. Phone numbers appear in several written forms
   - _Requirements: blackout-line 11.5_
-- [ ] 5.4 Write the required PBT P1 in `apps/blackout-line/test/summary.pbt.test.ts`
+- [x] 5.4 Write the required PBT P1 in `apps/blackout-line/test/summary.pbt.test.ts`
   - **P1:** for `genAlert`, `genCtx` and `genBudget` (never below `minBudget(ctx)`, with `minBudget` itself over-weighted), `s = summariseAlert(a, ctx, budget)` satisfies: `s.length <= budget`; `detectEncoding(s) === 'GSM-7'`; `s` contains `ctx.sourceLine` and `ctx.officialLine`; with `act = actionText(a, ctx)` never empty, `s.startsWith(act)` when `act` fits, else `s.startsWith(act.slice(0, 40))` and the action ends in `...`; when the cleaned instruction fits, `s` contains it in full
   - **Also:** `renderAlerts` with 1 to 6 generated alerts returns text within the reply budget (418, less the marker reserve in Simulation), at most 3 segments through `splitMessage`, every shown summary satisfies the checks above, and the trailer states the number not shown
   - Keep any counterexample as a named regression example with a comment saying what bug it found
@@ -254,7 +254,7 @@ This group is separate so the app can be reviewed before the handset changes. It
   - Do not edit `docs/kiro-log.md`. It only takes entries the owner dictates
   - Report which decisions are still open: D6a (a production `fetchAlerts`), D6c (showing family messages in the handset), D6d (a real shelter dataset), and the full ZIP table
 
-## Question for the owner (blocks task 4.1)
+## Question for the owner (answered: option 2)
 
 The demo ZIP table must hold only coordinates that can be verified, and I cannot verify any from memory. The public-domain source is the US Census ZIP Code Tabulation Area (ZCTA) gazetteer, a zip file of a few megabytes from `www2.census.gov`. Please choose one:
 

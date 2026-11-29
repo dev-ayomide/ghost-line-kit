@@ -13,7 +13,8 @@
  *   user's STOP or DELETE works even for a rate-limited number. They still
  *   count towards the inbound counter (the result of the check is ignored).
  * - User record: `user:<phone>` = `{ subscribed: boolean }`. A number with no
- *   record is "not subscribed yet" only for the STOP check. The first ordinary
+ *   record gets the "not subscribed" reply to STOP, and the STOP is remembered
+ *   as `{ subscribed: false }` (see `hasStopped`). The first ordinary
  *   message creates `{ subscribed: true }`. Unsubscribed users get no reply
  *   and no agent or model call, except for START and DELETE.
  * - DELETE erases kit-owned data: the user record, the session on all three
@@ -38,7 +39,7 @@
 import type { Agent } from './agent/agent.js';
 import { UNRECOGNIZED_INTENT, type Intent } from './agent/intent.js';
 import type { ChannelType, InboundMessage, OutboundMessage } from './channels/types.js';
-import { internalErrorCode, KitError, toUserMessage } from './errors.js';
+import { internalErrorCode, KitError, resolveErrorCopy, toUserMessage, type ErrorCopy } from './errors.js';
 import { detectEncoding } from './format/encoding.js';
 import { maskPhoneNumber } from './format/phone.js';
 import { formatReply } from './format/reply.js';
@@ -101,6 +102,12 @@ export interface MessageProcessorConfig {
    * When unset, the kit default (DEFAULT_NEXT_STEP) is used.
    */
   nextStep?: string;
+  /**
+   * Optional replacements for the kit's own error texts (K2), for apps whose
+   * commands clash with "Send HELP for options". Validated in the constructor.
+   * When unset, the default texts are used.
+   */
+  errorCopy?: ErrorCopy;
 }
 
 const TRACE_TITLE_MAX = 80;
@@ -192,9 +199,11 @@ export class MessageProcessor {
   private readonly clock: Clock;
   private readonly onTrace?: TraceSink;
   private readonly nextStep?: string;
+  private readonly errorCopy: Readonly<ErrorCopy>;
 
   constructor(config: MessageProcessorConfig) {
     this.nextStep = validateNextStep(config.nextStep);
+    this.errorCopy = resolveErrorCopy(config.errorCopy);
     this.clock = config.clock;
     this.onTrace = config.onTrace;
     this.store = config.store;
@@ -230,9 +239,9 @@ export class MessageProcessor {
       // Logging must never break message handling.
     }
     try {
-      return this.render(toUserMessage(err), inbound, false).messages;
+      return this.render(toUserMessage(err, this.errorCopy), inbound, false).messages;
     } catch {
-      return [{ to: inbound.from, text: toUserMessage(KitError.generic('render failed')) }];
+      return [{ to: inbound.from, text: toUserMessage(KitError.generic('render failed'), this.errorCopy) }];
     }
   }
 
@@ -290,7 +299,7 @@ export class MessageProcessor {
       return this.finish(
         inbound,
         messageId,
-        this.render(toUserMessage(KitError.rateLimited()), inbound, false),
+        this.render(toUserMessage(KitError.rateLimited(), this.errorCopy), inbound, false),
       );
     }
 
@@ -360,7 +369,13 @@ export class MessageProcessor {
     const phone = inbound.from;
     if (keyword === 'STOP') {
       const user = await this.store.read<UserRecord>(userKey(phone));
-      if (user === undefined || user.subscribed !== true) {
+      if (user === undefined) {
+        // Remember the STOP so apps can see it (`hasStopped`) and the number is not contacted.
+        await this.store.write<UserRecord>(userKey(phone), { subscribed: false });
+        this.log(inbound, messageId, 'STOP_NOT_SUBSCRIBED');
+        return this.copy.notSubscribed;
+      }
+      if (user.subscribed !== true) {
         this.log(inbound, messageId, 'STOP_NOT_SUBSCRIBED');
         return this.copy.notSubscribed;
       }

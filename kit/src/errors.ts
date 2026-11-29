@@ -100,11 +100,70 @@ export class KitError extends Error {
 export const UNAVAILABLE_USER_MESSAGE = UNAVAILABLE_MESSAGE;
 
 /**
- * Text that is safe to send to a user. Never derived from a non-KitError
- * error: no message and no stack.
+ * Optional replacements for the kit's own error texts (K2). An app whose
+ * commands clash with the default "Send HELP for options" wording supplies its
+ * own. Every text passes the same checks as a `KitError` userMessage. Fields
+ * not supplied keep the kit default. The first four are used by
+ * `MessageProcessor`, the last three by `ToolRegistry`.
  */
-export function toUserMessage(err: unknown): string {
-  return err instanceof KitError ? err.userMessage : GENERIC_MESSAGE;
+export interface ErrorCopy {
+  generic?: string;
+  invalidInput?: string;
+  unavailable?: string;
+  rateLimited?: string;
+  unknownTool?: string;
+  toolFailed?: string;
+}
+
+const ERROR_COPY_KEYS: readonly (keyof ErrorCopy)[] = [
+  'generic',
+  'invalidInput',
+  'unavailable',
+  'rateLimited',
+  'unknownTool',
+  'toolFailed',
+];
+
+/** Validates `copy` and returns a frozen copy of the supplied fields. Throws a plain Error on a bad text. */
+export function resolveErrorCopy(copy: ErrorCopy | undefined): Readonly<ErrorCopy> {
+  const out: ErrorCopy = {};
+  if (copy === undefined) return Object.freeze(out);
+  for (const key of ERROR_COPY_KEYS) {
+    const value = copy[key];
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || value.length === 0) {
+      throw new Error(`Invalid errorCopy "${key}": must be a non-empty string`);
+    }
+    try {
+      assertSafeUserMessage(value);
+    } catch (err) {
+      throw new Error(`Invalid errorCopy "${key}": ${(err as Error).message}`);
+    }
+    out[key] = value;
+  }
+  return Object.freeze(out);
+}
+
+/**
+ * Text that is safe to send to a user. Never derived from a non-KitError
+ * error: no message and no stack. With `errorCopy` (already resolved), the
+ * kit's own texts are replaced by the app's.
+ */
+export function toUserMessage(err: unknown, errorCopy?: Readonly<ErrorCopy>): string {
+  if (!(err instanceof KitError)) return errorCopy?.generic ?? GENERIC_MESSAGE;
+  if (errorCopy === undefined) return err.userMessage;
+  switch (err.userMessage) {
+    case GENERIC_MESSAGE:
+      return errorCopy.generic ?? err.userMessage;
+    case INVALID_INPUT_MESSAGE:
+      return errorCopy.invalidInput ?? err.userMessage;
+    case UNAVAILABLE_MESSAGE:
+      return errorCopy.unavailable ?? err.userMessage;
+    case RATE_LIMITED_MESSAGE:
+      return errorCopy.rateLimited ?? err.userMessage;
+    default:
+      return err.userMessage;
+  }
 }
 
 /** Error code that is safe to log. */

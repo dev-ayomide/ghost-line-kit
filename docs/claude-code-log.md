@@ -212,3 +212,9 @@ Every action Claude Code takes: date, what, why, files.
 - Result: `https://d80movkh888as.cloudfront.net/` returns the page (200), `/api/health` returns ok, and a POST to `/api/web/oja-ghost` ("how much does bola owe") returns Bola's balance, with state in DynamoDB. This first deploy was built from the working tree while Kiro's Blackout Line batch 1 was in progress (kit amendments partly written), so it must be redeployed after verification.
 - Known risk to hand to Kiro: every visitor uses the same fake number, so judges on the live URL share one debt book. A per-visitor fake number in the handset would fix it (Kiro's code, noted for HANDOFF-TO-KIRO.md).
 - Files: `infra/*`, `phantom-handset/vite.lambda.config.ts`, `.gitignore`, `docs/claude-code-log.md`.
+
+## 2026-11-29: Verified Blackout Line tasks 1.1 to 5.4, built by Kiro
+- `pnpm test` (`FC_NUM_RUNS=1000`): 57 files, 667 tests pass (up from 587); typecheck clean in all packages. Existing kit and Oja Ghost tests unchanged and green after the K1 and K2 kit amendments.
+- Reviewed the K2 diff (`resolveErrorCopy`, `ToolRegistry` options): defaults unchanged when no `errorCopy` is given. Checked `apps/blackout-line/src/app.config.ts` demo ZIP table against `apps/blackout-line/data/demo-zips.csv`: all 33 rows match exactly (lat, lon, state); the state column is documented in code as not from the Census file. App imports only `@ghostline/kit` and `zod`; no `Date.now`, `Math.random`, `process.env`, `console`.
+- Process note: my earlier infra commit briefly included Kiro's in-progress files because I used `git add -A` while Kiro was working. It was not pushed; I reset it and recommitted only my files. I will stage by path when Kiro is mid-run.
+- Files by Kiro: `kit/src/{errors.ts,agent/tool-registry.ts,processor.ts,subscription.ts,index.ts}`, kit tests, `apps/blackout-line/src/*`, `apps/blackout-line/test/*`, `.kiro/specs/*`. Claude Code wrote none of it except the ZIP data file.
