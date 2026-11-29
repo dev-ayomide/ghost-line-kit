@@ -240,3 +240,8 @@ Every action Claude Code takes: date, what, why, files.
 - Read `send.ts` (the check-in runner) in full: the record is written before any send, a member marked `sent` is never sent again, a repeat of the same kind within 30 seconds reuses the record, per-recipient kit outbound limit applied, a thrown send counts as a failed try, HELP replies still lead with the emergency line when limited, logs carry counts and a masked number only. The at-least-once limit is documented in the file header. Required tests exist and pass: P2 planner and runner (`checkin.pbt.test.ts`, including failing sends and repeats) and P4 the Simulation marker (`simulation.test.ts`, every intent, tool error, SIMULATE OFF, 60-minute expiry, no leakage across people).
 - Not yet done: group 13 (handset swap), 15.1 (README notes), optional starred tasks.
 - Files by Kiro: `apps/blackout-line/src/*`, `apps/blackout-line/test/*`, `.kiro/specs/blackout-line/tasks.md`. Claude Code wrote none of it.
+
+## 2026-11-29: Started Kiro on Blackout Line group 13, 15.1 and the per-visitor handset number
+- Asked Kiro (same chat) to run group 13 (handset errorCopy field, swap in the real Blackout Line with the handset's shared store and clock, a recording `ChannelAdapter` as `sms` so nothing is ever sent, compile-time check, walkthrough, scripted replay comparison), then 15.1 (README: fixtures are labelled and fictional unless a production `fetchAlerts` is injected; the at-least-once check-in limit), plus the per-visitor fake sender number from `docs/HANDOFF-TO-KIRO.md`. Kiro writes the code.
+- Closed the `.env` editor tab in Kiro, which had shown the sandbox API key on screen.
+- Files: `docs/claude-code-log.md`.
