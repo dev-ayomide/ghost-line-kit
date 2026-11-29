@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check app imports on save",
+      "trigger": "PostFileSave",
+      "description": "When a source file under apps/ is saved, check that apps import only from @ghostline/kit, zod and relative paths inside their own app. Fails loudly. Read-only.",
+      "matcher": ".*apps/.+\\.(ts|tsx|mts|js|mjs)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source file under apps/ was saved. Check that every file under apps/ imports only from @ghostline/kit, zod and relative paths inside its own app (tech.md: apps never import kit internals).\n\nRun exactly this one command from the repository root:\nnode .kiro/hooks/check-app-imports.mjs\n\nIf it prints OK, say so in one line.\nIf it prints FAIL, fail loudly: start your next message with the words IMPORT RULE BROKEN, list every offending file and line and the import, state the rule in one sentence, and stop all other work until the user decides what to do.\n\nRules: do not edit, move or delete any file, and never change the check script to make it pass. Run no other command. Use no network."
+      }
+    }
+  ]
+}

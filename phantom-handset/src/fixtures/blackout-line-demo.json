@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "blackout-line-demo",
-  "title": "Blackout Line: alert and I'm OK check-in",
+  "title": "Blackout Line (DEMO data): ZIP alert, shelter, check-in and simulation",
   "appId": "blackout-line",
   "limits": {
     "sms": {
@@ -40,31 +40,31 @@
       "delayMs": 300,
       "replies": [
         {
-          "text": "Blackout Line\n1 Alerts\n2 Shelters\n3 I'm OK\n0 Back\n00 Menu"
+          "text": "Not an emergency service. Call 911. Follow official instructions.\n1 Alerts\n2 Shelter\n3 I'm OK\n4 I need help\n5 Family\n0 Back\n00 Menu",
+          "endSession": false
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 1000,
-          "title": "USSD code dialled",
-          "summary": "Sender +234******5678 opened a new menu session."
+          "title": "Understood as \"menu\"",
+          "summary": "{}",
+          "at": 1000
         },
         {
           "type": "tool_call",
-          "at": 1040,
-          "title": "Load main menu",
-          "tool": "show_menu",
-          "summary": "menu=main"
+          "title": "Calling menu",
+          "tool": "menu",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"ussd\",\"text\":\"MENU\"}",
+          "at": 1020
         },
         {
           "type": "tool_result",
-          "at": 1060,
-          "title": "Menu ready",
-          "tool": "show_menu",
+          "title": "menu finished",
+          "tool": "menu",
           "ok": true,
-          "durationMs": 20,
-          "summary": "3 options, 50 characters."
+          "summary": "\"Not an emergency service. Call 911. Follow official instructions.\\n1 Alerts\\n2 Shelter\\n3 I'm OK\\n4 I need help\\n5 Family\\n0 Back\\n00 Menu\"",
+          "at": 1040
         }
       ]
     },
@@ -73,34 +73,70 @@
         "kind": "ussd",
         "input": "1"
       },
-      "delayMs": 700,
+      "delayMs": 500,
       "replies": [
         {
-          "text": "Go to higher ground now. Flood warning for your area. Source: US National Weather Service. Follow official instructions.\n0 Back"
+          "text": "Send your 5-digit ZIP.\n0 Back\n00 Menu\nSend MENU for options",
+          "endSession": false
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 2000,
-          "title": "Menu choice 1: alerts",
-          "summary": "Sender +234******5678 chose Alerts."
+          "title": "Understood as \"choice\"",
+          "summary": "{}",
+          "at": 2000
         },
         {
           "type": "tool_call",
-          "at": 2040,
-          "title": "Fetch official alerts",
-          "tool": "get_alerts",
-          "summary": "source=US National Weather Service; area=sender region"
+          "title": "Calling step",
+          "tool": "step",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"ussd\",\"text\":\"1\"}",
+          "at": 2020
         },
         {
           "type": "tool_result",
-          "at": 2690,
-          "title": "Alert found",
-          "tool": "get_alerts",
+          "title": "step finished",
+          "tool": "step",
           "ok": true,
-          "durationMs": 650,
-          "summary": "1 active flood warning. The action comes first, then the source."
+          "summary": "\"Send your 5-digit ZIP.\\n0 Back\\n00 Menu\"",
+          "at": 2040
+        }
+      ]
+    },
+    {
+      "when": {
+        "kind": "ussd",
+        "input": "77002"
+      },
+      "delayMs": 800,
+      "replies": [
+        {
+          "text": "Move to higher ground now. Do not drive through... Source: DEMO data, not live NWS. Follow official instructions.\nFull text: SMS your ZIP.",
+          "endSession": false
+        }
+      ],
+      "trace": [
+        {
+          "type": "reasoning",
+          "title": "Understood as \"alerts\"",
+          "summary": "{}",
+          "at": 3000
+        },
+        {
+          "type": "tool_call",
+          "title": "Calling alerts",
+          "tool": "alerts",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"ussd\",\"text\":\"77002\"}",
+          "at": 3020
+        },
+        {
+          "type": "tool_result",
+          "title": "alerts finished",
+          "tool": "alerts",
+          "ok": true,
+          "summary": "\"Move to higher ground now. Do not drive through... Source: DEMO data, not live NWS. Follow official instructions.\\nFull text: SMS your ZIP.\"",
+          "at": 3040
         }
       ]
     },
@@ -112,31 +148,31 @@
       "delayMs": 600,
       "replies": [
         {
-          "text": "Nearest shelter: Central High School, 12 Main St. Open now. Source: city emergency office.\n0 Back\n00 Menu"
+          "text": "Go to Demo Shelter HOU-1, 100 Example St. 3.3 mi. DEMO shelter list, not real. Follow official instructions.\nSend MENU for options",
+          "endSession": false
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 3000,
-          "title": "Menu choice 2: shelters",
-          "summary": "Sender +234******5678 chose Shelters."
+          "title": "Understood as \"choice\"",
+          "summary": "{}",
+          "at": 4000
         },
         {
           "type": "tool_call",
-          "at": 3040,
-          "title": "Find nearest shelter",
-          "tool": "find_shelter",
-          "summary": "area=sender region"
+          "title": "Calling step",
+          "tool": "step",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"ussd\",\"text\":\"2\"}",
+          "at": 4020
         },
         {
           "type": "tool_result",
-          "at": 3590,
-          "title": "Shelter found",
-          "tool": "find_shelter",
+          "title": "step finished",
+          "tool": "step",
           "ok": true,
-          "durationMs": 550,
-          "summary": "1 shelter, open now."
+          "summary": "\"Go to Demo Shelter HOU-1, 100 Example St. 3.3 mi. DEMO shelter list, not real. Follow official instructions.\"",
+          "at": 4040
         }
       ]
     },
@@ -145,35 +181,34 @@
         "kind": "ussd",
         "input": "3"
       },
-      "delayMs": 800,
+      "delayMs": 700,
       "replies": [
         {
-          "text": "Sent. 2 family contacts know you are OK. Follow official instructions. Stay safe.",
-          "endSession": true
+          "text": "Nobody was sent your message. Add family by SMS: FAMILY ADD. Follow official instructions.\nSend MENU for options",
+          "endSession": false
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 5000,
-          "title": "Menu choice 3: I'm OK",
-          "summary": "Sender +234******5678 confirmed the I'm OK message."
+          "title": "Understood as \"choice\"",
+          "summary": "{}",
+          "at": 5000
         },
         {
           "type": "tool_call",
-          "at": 5040,
-          "title": "Send I'm OK to family",
-          "tool": "send_checkin",
-          "summary": "recipients=2; sender=+234******5678"
+          "title": "Calling step",
+          "tool": "step",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"ussd\",\"text\":\"3\"}",
+          "at": 5020
         },
         {
           "type": "tool_result",
-          "at": 5820,
-          "title": "Check-in sent",
-          "tool": "send_checkin",
+          "title": "step finished",
+          "tool": "step",
           "ok": true,
-          "durationMs": 780,
-          "summary": "2 of 2 messages queued."
+          "summary": "\"Nobody was sent your message. Add family by SMS: FAMILY ADD. Follow official instructions.\"",
+          "at": 5040
         }
       ]
     },
@@ -185,31 +220,31 @@
       "delayMs": 250,
       "replies": [
         {
-          "text": "Blackout Line\n1 Alerts\n2 Shelters\n3 I'm OK\n0 Back\n00 Menu"
+          "text": "Not an emergency service. Call 911. Follow official instructions.\n1 Alerts\n2 Shelter\n3 I'm OK\n4 I need help\n5 Family\n0 Back\n00 Menu",
+          "endSession": false
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 6000,
-          "title": "Back to main menu",
-          "summary": "Sender +234******5678 went back one screen."
+          "title": "Understood as \"choice\"",
+          "summary": "{}",
+          "at": 6000
         },
         {
           "type": "tool_call",
-          "at": 6030,
-          "title": "Load main menu",
-          "tool": "show_menu",
-          "summary": "menu=main"
+          "title": "Calling step",
+          "tool": "step",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"ussd\",\"text\":\"0\"}",
+          "at": 6020
         },
         {
           "type": "tool_result",
-          "at": 6050,
-          "title": "Menu ready",
-          "tool": "show_menu",
+          "title": "step finished",
+          "tool": "step",
           "ok": true,
-          "durationMs": 20,
-          "summary": "3 options, 50 characters."
+          "summary": "\"Not an emergency service. Call 911. Follow official instructions.\\n1 Alerts\\n2 Shelter\\n3 I'm OK\\n4 I need help\\n5 Family\\n0 Back\\n00 Menu\"",
+          "at": 6040
         }
       ]
     },
@@ -221,31 +256,31 @@
       "delayMs": 250,
       "replies": [
         {
-          "text": "Blackout Line\n1 Alerts\n2 Shelters\n3 I'm OK\n0 Back\n00 Menu"
+          "text": "Not an emergency service. Call 911. Follow official instructions.\n1 Alerts\n2 Shelter\n3 I'm OK\n4 I need help\n5 Family\n0 Back\n00 Menu",
+          "endSession": false
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 7000,
-          "title": "Back to main menu",
-          "summary": "Sender +234******5678 asked for the main menu."
+          "title": "Understood as \"choice\"",
+          "summary": "{}",
+          "at": 7000
         },
         {
           "type": "tool_call",
-          "at": 7030,
-          "title": "Load main menu",
-          "tool": "show_menu",
-          "summary": "menu=main"
+          "title": "Calling step",
+          "tool": "step",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"ussd\",\"text\":\"00\"}",
+          "at": 7020
         },
         {
           "type": "tool_result",
-          "at": 7050,
-          "title": "Menu ready",
-          "tool": "show_menu",
+          "title": "step finished",
+          "tool": "step",
           "ok": true,
-          "durationMs": 20,
-          "summary": "3 options, 50 characters."
+          "summary": "\"Not an emergency service. Call 911. Follow official instructions.\\n1 Alerts\\n2 Shelter\\n3 I'm OK\\n4 I need help\\n5 Family\\n0 Back\\n00 Menu\"",
+          "at": 7040
         }
       ]
     },
@@ -257,31 +292,36 @@
       "delayMs": 800,
       "replies": [
         {
-          "text": "Go to higher ground now. Flood warning for your area. Source: US National Weather Service. Follow official instructions. Reply SHELTER for the nearest one."
+          "text": "Move to higher ground now. Do not drive through flooded roads. Source: DEMO data, not live NWS. Flash Flood Warning. Demo County; Example County. Until "
+        },
+        {
+          "text": "Sun 12:07 PM. Follow official instructions.\nThis demo alert has no instruction. Stay alert and watch for changes. Source: DEMO data, not live NWS. Heat "
+        },
+        {
+          "text": "Advisory. Demo County. Until Sun 3:07 PM. Follow official instructions.\nSend MENU for options"
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 8000,
-          "title": "Asked for alerts",
-          "summary": "Message from +234******5678 matches the alerts request."
+          "title": "Understood as \"alerts\"",
+          "summary": "{}",
+          "at": 8000
         },
         {
           "type": "tool_call",
-          "at": 8040,
-          "title": "Fetch official alerts",
-          "tool": "get_alerts",
-          "summary": "source=US National Weather Service; area=sender region"
+          "title": "Calling alerts",
+          "tool": "alerts",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"web\",\"text\":\"alerts\"}",
+          "at": 8020
         },
         {
           "type": "tool_result",
-          "at": 8840,
-          "title": "Alert found",
-          "tool": "get_alerts",
+          "title": "alerts finished",
+          "tool": "alerts",
           "ok": true,
-          "durationMs": 800,
-          "summary": "1 active flood warning. The action comes first, then the source."
+          "summary": "\"Move to higher ground now. Do not drive through flooded roads. Source: DEMO data, not live NWS. Flash Flood Warning. Demo County; Example County. Until Sun 12:07 PM. Follow official instructions.\\nTh",
+          "at": 8040
         }
       ]
     },
@@ -293,31 +333,33 @@
       "delayMs": 600,
       "replies": [
         {
-          "text": "Nearest shelter: Central High School, 12 Main St. Open now. Source: city emergency office. Reply OK to tell your family you are safe."
+          "text": "Go to Demo Shelter HOU-1, 100 Example St. 3.3 miles. DEMO shelter list, not real. Do not travel to it. Call 211 or local officials for real shelters. "
+        },
+        {
+          "text": "Follow official instructions.\nSend MENU for options"
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 9000,
-          "title": "Asked for a shelter",
-          "summary": "Sender +234******5678 sent SHELTER."
+          "title": "Understood as \"shelter\"",
+          "summary": "{}",
+          "at": 9000
         },
         {
           "type": "tool_call",
-          "at": 9040,
-          "title": "Find nearest shelter",
-          "tool": "find_shelter",
-          "summary": "area=sender region"
+          "title": "Calling shelter",
+          "tool": "shelter",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"web\",\"text\":\"shelter\"}",
+          "at": 9020
         },
         {
           "type": "tool_result",
-          "at": 9590,
-          "title": "Shelter found",
-          "tool": "find_shelter",
+          "title": "shelter finished",
+          "tool": "shelter",
           "ok": true,
-          "durationMs": 550,
-          "summary": "1 shelter, open now."
+          "summary": "\"Go to Demo Shelter HOU-1, 100 Example St. 3.3 miles. DEMO shelter list, not real. Do not travel to it. Call 211 or local officials for real shelters. Follow official instructions.\"",
+          "at": 9040
         }
       ]
     },
@@ -326,62 +368,237 @@
         "kind": "sms",
         "input": "ok"
       },
-      "delayMs": 900,
+      "delayMs": 800,
       "replies": [
         {
-          "text": "Your I'm OK message went to 2 family contacts. Follow official instructions. Send ALERTS for updates."
+          "text": "Nobody was sent your message. Send FAMILY ADD number name to add family. Follow official instructions.\nSend MENU for options"
         }
       ],
       "trace": [
         {
           "type": "reasoning",
-          "at": 10000,
-          "title": "I'm OK check-in",
-          "summary": "Sender +234******5678 sent OK."
+          "title": "Understood as \"checkin_ok\"",
+          "summary": "{}",
+          "at": 10000
         },
         {
           "type": "tool_call",
-          "at": 10040,
-          "title": "Send I'm OK to family",
-          "tool": "send_checkin",
-          "summary": "recipients=2; sender=+234******5678"
+          "title": "Calling checkin",
+          "tool": "checkin",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"web\",\"text\":\"ok\"}",
+          "at": 10020
         },
         {
           "type": "tool_result",
-          "at": 10900,
-          "title": "Check-in sent",
-          "tool": "send_checkin",
+          "title": "checkin finished",
+          "tool": "checkin",
           "ok": true,
-          "durationMs": 860,
-          "summary": "2 of 2 messages queued."
+          "summary": "\"Nobody was sent your message. Send FAMILY ADD number name to add family. Follow official instructions.\"",
+          "at": 10040
         }
       ]
     },
     {
-      "when": { "kind": "sms", "input": "STOP" },
-      "delayMs": 250,
-      "replies": [{ "text": "You are unsubscribed. Send START to join again." }],
+      "when": {
+        "kind": "sms",
+        "input": "help"
+      },
+      "delayMs": 800,
+      "replies": [
+        {
+          "text": "If you are in danger call 911. Nobody was sent your message. Send FAMILY ADD number name to add family. Follow official instructions.\nSend MENU for options"
+        }
+      ],
       "trace": [
-        { "type": "reasoning", "at": 11000, "title": "Keyword STOP handled", "summary": "Sender +234******5678 sent STOP." },
-        { "type": "reasoning", "at": 11040, "title": "Reply chosen", "summary": "Short plain reply, one segment." }
+        {
+          "type": "reasoning",
+          "title": "Understood as \"checkin_help\"",
+          "summary": "{}",
+          "at": 11000
+        },
+        {
+          "type": "tool_call",
+          "title": "Calling checkin",
+          "tool": "checkin",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"web\",\"text\":\"help\"}",
+          "at": 11020
+        },
+        {
+          "type": "tool_result",
+          "title": "checkin finished",
+          "tool": "checkin",
+          "ok": true,
+          "summary": "\"If you are in danger call 911. Nobody was sent your message. Send FAMILY ADD number name to add family. Follow official instructions.\"",
+          "at": 11040
+        }
       ]
     },
     {
-      "when": { "kind": "sms", "input": "START" },
-      "delayMs": 250,
-      "replies": [{ "text": "Welcome back. Send HELP for options." }],
+      "when": {
+        "kind": "sms",
+        "input": "simulate"
+      },
+      "delayMs": 500,
+      "replies": [
+        {
+          "text": "SIMULATION ONLY. Simulation on for 60 min. Send a ZIP for a fake storm alert. Not real. Send SIMULATE OFF to end.\nSend MENU for options"
+        }
+      ],
       "trace": [
-        { "type": "reasoning", "at": 12000, "title": "Keyword START handled", "summary": "Sender +234******5678 sent START." },
-        { "type": "reasoning", "at": 12040, "title": "Reply chosen", "summary": "Short plain reply, one segment." }
+        {
+          "type": "reasoning",
+          "title": "Understood as \"simulate\"",
+          "summary": "{}",
+          "at": 12000
+        },
+        {
+          "type": "tool_call",
+          "title": "Calling simulate",
+          "tool": "simulate",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"web\",\"text\":\"simulate\"}",
+          "at": 12020
+        },
+        {
+          "type": "tool_result",
+          "title": "simulate finished",
+          "tool": "simulate",
+          "ok": true,
+          "summary": "\"SIMULATION ONLY. Simulation on for 60 min. Send a ZIP for a fake storm alert. Not real. Send SIMULATE OFF to end.\"",
+          "at": 12040
+        }
       ]
     },
     {
-      "when": { "kind": "sms", "input": "DELETE" },
-      "delayMs": 250,
-      "replies": [{ "text": "Your data is erased. Send START to begin again." }],
+      "when": {
+        "kind": "sms",
+        "input": "77002"
+      },
+      "delayMs": 800,
+      "replies": [
+        {
+          "text": "SIMULATION ONLY. Take shelter now in a sturdy building. Stay away from windows. Do not go outside until it passes. Source: SIMULATION, not a real alert."
+        },
+        {
+          "text": " Follow official instructions.\nThis simulated alert has no instruction. Stay alert and be ready to act. Source: SIMULATION, not a real alert. Flood "
+        },
+        {
+          "text": "Watch. Practice County. Follow official instructions. Not real. Send SIMULATE OFF to end.\nSend MENU for options"
+        }
+      ],
       "trace": [
-        { "type": "reasoning", "at": 13000, "title": "Keyword DELETE handled", "summary": "Sender +234******5678 sent DELETE." },
-        { "type": "reasoning", "at": 13040, "title": "Reply chosen", "summary": "Short plain reply, one segment." }
+        {
+          "type": "reasoning",
+          "title": "Understood as \"alerts\"",
+          "summary": "{}",
+          "at": 13000
+        },
+        {
+          "type": "tool_call",
+          "title": "Calling alerts",
+          "tool": "alerts",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"web\",\"text\":\"77002\"}",
+          "at": 13020
+        },
+        {
+          "type": "tool_result",
+          "title": "alerts finished",
+          "tool": "alerts",
+          "ok": true,
+          "summary": "\"SIMULATION ONLY. Take shelter now in a sturdy building. Stay away from windows. Do not go outside until it passes. Source: SIMULATION, not a real alert. Follow official instructions.\\nThis simulated ",
+          "at": 13040
+        }
+      ]
+    },
+    {
+      "when": {
+        "kind": "sms",
+        "input": "simulate off"
+      },
+      "delayMs": 400,
+      "replies": [
+        {
+          "text": "Simulation ended. These were not real alerts.\nSend MENU for options"
+        }
+      ],
+      "trace": [
+        {
+          "type": "reasoning",
+          "title": "Understood as \"simulate\"",
+          "summary": "{}",
+          "at": 14000
+        },
+        {
+          "type": "tool_call",
+          "title": "Calling simulate",
+          "tool": "simulate",
+          "summary": "{\"phoneNumber\":\"+234******5678\",\"channel\":\"web\",\"text\":\"simulate off\"}",
+          "at": 14020
+        },
+        {
+          "type": "tool_result",
+          "title": "simulate finished",
+          "tool": "simulate",
+          "ok": true,
+          "summary": "\"Simulation ended. These were not real alerts.\"",
+          "at": 14040
+        }
+      ]
+    },
+    {
+      "when": {
+        "kind": "sms",
+        "input": "STOP"
+      },
+      "delayMs": 250,
+      "replies": [
+        {
+          "text": "You are unsubscribed from Blackout Line. Send START to join again. Call 911 in an emergency."
+        }
+      ],
+      "trace": [
+        {
+          "type": "reasoning",
+          "title": "Keyword STOP handled",
+          "at": 15000
+        }
+      ]
+    },
+    {
+      "when": {
+        "kind": "sms",
+        "input": "START"
+      },
+      "delayMs": 250,
+      "replies": [
+        {
+          "text": "Welcome back. Send MENU for options. Call 911 in an emergency."
+        }
+      ],
+      "trace": [
+        {
+          "type": "reasoning",
+          "title": "Keyword START handled",
+          "at": 16000
+        }
+      ]
+    },
+    {
+      "when": {
+        "kind": "sms",
+        "input": "DELETE"
+      },
+      "delayMs": 250,
+      "replies": [
+        {
+          "text": "Your data is erased. Send START to begin again. Call 911 in an emergency."
+        }
+      ],
+      "trace": [
+        {
+          "type": "reasoning",
+          "title": "Keyword DELETE handled",
+          "at": 17000
+        }
       ]
     }
   ]

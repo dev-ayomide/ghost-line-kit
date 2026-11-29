@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Log spec change on create",
+      "trigger": "PostFileCreate",
+      "description": "When a new spec file is created in .kiro/specs, append one factual line to docs/kiro-log.md under today's date. Appends only, touches no other file.",
+      "matcher": ".*\\.kiro/specs/.+\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new spec file was created in .kiro/specs. Append ONE line to docs/kiro-log.md that says factually what the new file contains.\n\nSteps:\n1. Read the new file's headings so you can say what it holds (for example the number of requirements, or the task groups).\n2. Get today's date with `date +%F`.\n3. Open docs/kiro-log.md. If a heading `## <today's date>` exists, add the line at the end of that day's section. If it does not, append a blank line, the heading `## <today's date>`, and then the line, at the end of the file.\n4. The line has this form: `- <spec folder>/<file>: created, <what it contains>`. Use only what the file shows. No opinions, no guesses about why, no praise, at most 200 characters.\n\nRules: only append. Never edit, reorder or delete existing text in docs/kiro-log.md. Touch no other file. Run no command except `date`. Use no network."
+      }
+    }
+  ]
+}

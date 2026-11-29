@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Log spec change on save",
+      "trigger": "PostFileSave",
+      "description": "When a spec file in .kiro/specs changes, append one factual line to docs/kiro-log.md under today's date. Appends only, touches no other file.",
+      "matcher": ".*\\.kiro/specs/.+\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec file in .kiro/specs was saved. Append ONE line to docs/kiro-log.md that says factually what changed.\n\nSteps:\n1. Find what changed: run `git diff -U0 -- <the spec file you just saved>` (or `git diff --stat`). If there is no difference from the last commit, append nothing and say so.\n2. Get today's date with `date +%F`.\n3. Open docs/kiro-log.md. If a heading `## <today's date>` exists, add the line at the end of that day's section. If it does not, append a blank line, the heading `## <today's date>`, and then the line, at the end of the file.\n4. The line has this form: `- <spec folder>/<file>: <what changed>`. Say what was added, changed, removed or ticked, for example which requirements, decisions or task numbers. Use only what the diff shows. No opinions, no guesses about why, no praise, at most 200 characters.\n\nRules: only append. Never edit, reorder or delete existing text in docs/kiro-log.md. Touch no other file. Run no command except `git diff` and `date`. Use no network."
+      }
+    }
+  ]
+}

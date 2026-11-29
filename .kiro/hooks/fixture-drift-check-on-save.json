@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check scripted fixtures on save",
+      "trigger": "PostFileSave",
+      "description": "When a scripted demo fixture in phantom-handset/src/fixtures is saved, check that it still matches what the real app says. Check only: never regenerates, edits nothing.",
+      "matcher": ".*phantom-handset/src/fixtures/.+\\.json$",
+      "action": {
+        "type": "agent",
+        "prompt": "A scripted demo fixture in phantom-handset/src/fixtures was saved. CHECK that the Blackout Line fixture still matches what the real app says. Do not regenerate it.\n\nRun exactly this one command from the repository root:\npnpm vitest run phantom-handset/test/fixtures-drift.test.ts\n\nIf it passes, say so in one line.\nIf it fails, report which step (its input) and which reply differ, using the test's own diff, and tell the user: \"The fixture no longer matches the real app. If the app change is intended, run `pnpm fixtures:record` yourself and review the diff.\" Note that this check covers only blackout-line-demo.json.\n\nRules: do NOT run `pnpm fixtures:record`. Do not edit, create, move or delete any file. Run no other command. Use no network."
+      }
+    }
+  ]
+}

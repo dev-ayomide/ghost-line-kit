@@ -12,7 +12,8 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm typecheck",
     "test": "vitest run",
-    "test:pbt": "FC_NUM_RUNS=1000 vitest run --passWithNoTests pbt"
+    "test:pbt": "FC_NUM_RUNS=1000 vitest run --passWithNoTests pbt",
+    "fixtures:record": "RECORD_FIXTURES=1 vitest run phantom-handset/test/fixtures-drift.test.ts"
   },
   "devDependencies": {
     "fast-check": "^4.0.0",

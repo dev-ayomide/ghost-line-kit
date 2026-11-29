@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Format property tests on save",
+      "trigger": "PostFileSave",
+      "description": "When a file in kit/src/format is saved, run the format module's property tests and report any counterexample. Read-only: runs one test command, edits nothing.",
+      "matcher": ".*kit/src/format/.+\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file in kit/src/format was saved. Run the property tests for the format module and report any counterexample.\n\nRun exactly this one command from the repository root:\nFC_NUM_RUNS=1000 pnpm vitest run kit/test/encoding.pbt.test.ts kit/test/menu.pbt.test.ts kit/test/split.pbt.test.ts kit/test/phone.pbt.test.ts\n\nIf every test passes, say so in one line with the number of tests.\nIf any property fails, report: the test file and test name, the counterexample that fast-check printed (the shrunk input), the seed or path it printed, and the source line you think is responsible. Remind the user that tech.md requires a counterexample to be kept as a named regression example in the test file with a comment saying what bug it found.\n\nRules: do not edit, create, move or delete any file. Do not fix anything. Run no other command. Use no network. Keep the report short."
+      }
+    }
+  ]
+}
