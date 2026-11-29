@@ -310,3 +310,6 @@ Every action Claude Code takes: date, what, why, files.
 - Checked the dev handset in the browser: example chips, app switcher, plain-word trace ("Understood your message as book", "Reading your debt book"), ITU stat with its source, new-visitor inbox gets replies. No console errors from the app.
 - Allowed one Kiro command once; Kiro's own mode handled the rest. Committed by path. Groups 6 to 9 (hero demo, build strip, budget, Lighthouse) are not built yet.
 - Files: see commit.
+
+## 2026-11-29: Pushed 0dc1357 and redeployed
+- `bash infra/deploy.sh` succeeded. Live https://d80movkh888as.cloudfront.net/ returns 200, `/api/health` ok. A fresh number gets the labelled sample book ("Bola owes N4,500") and prices from the live Lambda/DynamoDB. No new cloud resources.
