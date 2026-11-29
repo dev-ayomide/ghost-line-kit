@@ -320,3 +320,8 @@ Every action Claude Code takes: date, what, why, files.
 ## 2026-11-29: Verified handset-polish groups 6 to 9 (built by Kiro)
 - 828 tests pass, typecheck clean, build OK. Browser: hero shows an auto-playing scripted LCD demo with Pause, "Try it yourself" button, and a "How it was built" strip (5 specs, 69 requirements, 529 test cases declared; labelled "counted from the repository files"). The two console errors seen were stale HMR entries from Kiro editing `Landing.tsx` mid-run; a fresh load renders.
 - Task 8.2 (Lighthouse) is left for the owner: steps in `docs/lighthouse-handset-polish.md`. Not run, no score claimed anywhere.
+
+## 2026-11-29: at-webhooks spec reviewed; build started in Kiro
+- The `at-webhooks` spec (13 requirements, 6 properties, 9 task groups) was already written by Kiro (hook logged it). I read design.md: no new dependency (pure handler kept, no Hono), sandbox-only guard (503 when `AT_USERNAME` is not `sandbox`), secret checked before app lookup, USSD `CON`/`END` replies.
+- Typed the owner's approval of all six default decisions into Kiro and told it to run groups 1 to 9 (no edits to `infra/` or `kit`).
+- Claude Code owes (design.md "Request for Claude Code"): `infra/lambda.ts` must keep non-JSON bodies as text (AT sends form posts), return string bodies unchanged, pass `WEBHOOK_SECRET`/`AT_*` into the function env, and not log the query string. CloudFront must forward the query string for `/hook/*`. Will do after Kiro's batch is verified.
