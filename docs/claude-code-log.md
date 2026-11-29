@@ -313,3 +313,6 @@ Every action Claude Code takes: date, what, why, files.
 
 ## 2026-11-29: Pushed 0dc1357 and redeployed
 - `bash infra/deploy.sh` succeeded. Live https://d80movkh888as.cloudfront.net/ returns 200, `/api/health` ok. A fresh number gets the labelled sample book ("Bola owes N4,500") and prices from the live Lambda/DynamoDB. No new cloud resources.
+
+## 2026-11-29: Told Kiro to run handset-polish groups 6 to 9
+- With the owner's go-ahead and full-screen control, typed into Kiro's chat: run groups 6 to 9, skip optional tasks, do not run Lighthouse (write steps for the owner), stop at 9.1 with a report. No code written by Claude Code.
