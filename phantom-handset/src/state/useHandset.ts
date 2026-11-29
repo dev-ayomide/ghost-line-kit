@@ -14,6 +14,7 @@ import { planForAction, type Plan } from './plan';
 import { initialState, reduce, type HandsetAction, type HandsetState, type Mode } from './reducer';
 import { selectLcdView, type LcdView } from './selectors';
 import { useSessionTimer } from './useSessionTimer';
+import { browserStorage, cryptoDigit, loadVisitorNumber, withVisitor } from './visitor';
 
 // ---------------------------------------------------------------- pure helpers
 
@@ -96,6 +97,13 @@ export function toScriptedRequest(req: SendRequest): SendRequest {
   return req;
 }
 
+/**
+ * What changes in a request on its way out. Live mode sends this browser's own fake number.
+ * Scripted mode keeps the built-in number the replays were recorded with.
+ */
+export function preparerFor(mode: Mode, visitor: string): (request: SendRequest) => SendRequest {
+  return mode === 'scripted' ? toScriptedRequest : withVisitor(visitor);
+}
 function withAt(action: ActAction, now: () => number): HandsetAction {
   switch (action.type) {
     case 'key':
@@ -144,6 +152,8 @@ export function useHandset(): UseHandset {
       fixtures: loaded.fixtures,
       token: readTokenFromHash(hash),
       initial: initialState(handsetConfig, { ...opts, fixtureErrors: loaded.errors }),
+      // This browser's own fake number. Live mode sends it, so visitors do not share a book.
+      visitor: loadVisitorNumber(browserStorage(), cryptoDigit, handsetConfig.fakeFrom),
     };
   });
 
@@ -206,11 +216,11 @@ export function useHandset(): UseHandset {
         transport: getTransport(transportMode),
         dispatch,
         now,
-        ...(transportMode === 'scripted' ? { prepare: toScriptedRequest } : {}),
+        prepare: preparerFor(transportMode, boot.visitor),
       });
       setLastError(err ? { kind: err.kind, message: err.userMessage } : undefined);
     },
-    [dispatch, getTransport],
+    [dispatch, getTransport, boot.visitor],
   );
 
   const switchMode = useCallback(

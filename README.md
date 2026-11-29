@@ -55,7 +55,7 @@ Live mode shows "Something went wrong. Try again." if the demo server is not rea
 
 **Try this**
 
-- Press the green Call key after dialling `*384#` (Oja Ghost) or `*385#` (Blackout Line), then choose menu options. These codes are placeholders until the app specs fix them.
+- Press the green Call key after dialling `*384#` (Oja Ghost) or `*385#` (Blackout Line), then choose menu options. These are demo codes for the handset, not codes registered with any telco.
 - Open Messages, then Write message, and send `prices`, `help`, `MORE`, `STOP`, `START` or `DELETE`.
 
 **Keyboard**
@@ -79,7 +79,7 @@ Exceptions: Enter or Space on a focused button presses that button. On the Write
 pnpm --filter phantom-handset serve   # builds server/main.ts, then runs it on 127.0.0.1:8787
 ```
 
-The server is a pure request handler (`phantom-handset/server/handler.ts`) wrapped by a small `node:http` listener, using only the public `@ghostline/kit` API, so it can later be wrapped as a Lambda handler. Until the real app specs land, it runs two small stand-in apps with the same ids.
+The server is a pure request handler (`phantom-handset/server/handler.ts`) wrapped by a small `node:http` listener, using only the public `@ghostline/kit` API, so it can later be wrapped as a Lambda handler. It serves the real Oja Ghost and Blackout Line apps.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -91,7 +91,28 @@ The server is a pure request handler (`phantom-handset/server/handler.ts`) wrapp
 | `HANDSET_STORE` | `memory` | `memory` or `dynamo` (also needs `DYNAMO_TABLE_NAME`). |
 | `HANDSET_TRACE` | `on` | `off` turns trace collection off. |
 
-The web endpoint is for demos only. It accepts only the phone's built-in fake sender number, has no telco authentication, and must not expose private data. Put it behind the access token, or keep it on localhost.
+The web endpoint is for demos only. It accepts only a fake sender number (`+2340` followed by 9 digits), has no telco authentication, and must not expose private data. Each browser makes its own random fake number and keeps it in `localStorage`, so visitors do not share a debt book or a conversation. Scripted replays always use the built-in fake number they were recorded with. The sample debt book in Oja Ghost belongs to that built-in number, so a visitor's own book starts empty. Put it behind the access token, or keep it on localhost.
+
+## Blackout Line (disaster-mode line)
+Blackout Line works over SMS and USSD on any phone. USSD code `*385#`, short code `38500` (demo codes, not registered with any telco). It is **not a replacement for emergency services**: call 911 in an emergency, and follow official instructions.
+
+| Send | You get |
+|---|---|
+| a 5-digit US ZIP (or `ALERTS 77002`) | active official alerts for that place: what to do first, then the source, then the details. `NEXT` shows more. |
+| `SHELTER` | the nearest listed shelter, from a **fictional demo list** |
+| `OK` | an "I'm OK" text to your family list |
+| `HELP` | an "I need help" text to your family list. `HELP` always means this. Send `MENU` for options. |
+| `FAMILY ADD number name`, `FAMILY LIST`, `FAMILY REMOVE n`, `FAMILY NAME yourname` | manage the family list (up to 5) |
+| `SIMULATE` / `SIMULATE OFF` | a practice storm. Every reply is marked `SIMULATION ONLY`, and nothing is sent to anyone. |
+| `STOP`, `DELETE` | unsubscribe, or erase your data. Both are honoured at once. |
+
+**What is real and what is not.** Blackout Line runs on labelled fictional fixtures unless a production `fetchAlerts` is injected. The app never calls the network itself: the National Weather Service call is a function the host passes in (`createBlackoutLine({ fetchAlerts })`). Without it, the app is in demo mode, every alert says `Source: DEMO data, not live NWS.`, and no request leaves the machine. The Phantom Handset runs this way. A production `fetchAlerts` for `api.weather.gov` is not built yet. The shelter list is fictional and says so in every reply. ZIP lookup covers only 33 demo ZIPs (from the US Census 2024 gazetteer), not the whole US. A ZIP outside the table gets "not covered", never "no alerts". When a live check fails, the reply says so and never says "no alerts".
+
+**Family messages need consent.** Adding a number sends it one invitation. Nothing else is sent until that number replies `YES`. `NO` blocks the number for everyone, and `STOP` stops all messages. Limits: 5 family members per person, 5 invitations a day per person, 2 invitations a day per number, invitations expire after 7 days, 3 `OK` and 6 `HELP` check-ins an hour. A member's `DELETE` removes their number from every list. The Phantom Handset gives Blackout Line a recording adapter that keeps messages in memory and sends nothing to any phone.
+
+**Check-in delivery limit.** A check-in reaches each family member who said `YES` exactly once while the process keeps running, even if the same check-in repeats within 30 seconds or a send fails and is retried. It is at-least-once, not exactly-once, across a crash: if the process stops after a message is sent and before that is recorded, one member can get a second copy of the same message on a repeat. The store has no atomic update, so this is accepted for a safety message.
+
+The NWS `User-Agent` is a generic app name with no contact details, by design.
 
 ## Built with Kiro
 

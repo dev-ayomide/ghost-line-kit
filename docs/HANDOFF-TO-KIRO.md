@@ -34,3 +34,6 @@ Owner approved using the Africa's Talking **sandbox** (username `sandbox`; the o
 5. Add the new variables to `.env.example` (names only). `infra/lambda.ts` is Claude Code's and will pass the secret through; Kiro does not edit `infra/`.
 6. Safety: the sandbox only reaches AT's simulator, so no real phone is messaged. Keep rate limits and the rule that Oja Ghost reminders go only to the trader.
 Acceptance: curl-style tests for both routes (good secret, bad secret, wrong app, bad payload); a short README section on how to point the AT sandbox callback at the deployed URL.
+
+## 2026-11-29: Silent reply when the inbound rate limit is hit (spec: phantom-handset, include in `handset-polish`)
+Sending about 9 messages in one second to a handset app returns an empty `messages` array: the kit's inbound rate limit drops the reply silently. On the web channel this looks broken to a judge who taps a chip twice. Please make the handset show a short, clear line when a message is rate limited (for example "Too many messages. Wait a few seconds and try again.") without weakening the limit on SMS and USSD, where silence protects people from SMS cost abuse. If a kit change is needed, propose it as an amendment first.

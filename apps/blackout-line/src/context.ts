@@ -39,8 +39,11 @@ export interface HandlerCtx {
   /** Simulation is on for this Person. */
   sim: boolean;
   now: number;
-  /** The first-use line plus a line break, or ''. Added in front of the reply by `defineTool`. */
-  prefix: string;
+  /**
+   * A line break plus the first-use line (the line is not an emergency service, call 911), or ''.
+   * `defineTool` adds it AFTER the reply, so an alert reply still leads with the action.
+   */
+  suffix: string;
 }
 
 /** A reply, or a reply that says whether the Simulation marker applies (SIMULATE turns it on or off). */

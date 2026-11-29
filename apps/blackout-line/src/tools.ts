@@ -1,5 +1,5 @@
-// The tools. `defineTool` wraps every handler so that a tool never throws, the first reply carries
-// the emergency line, and the Simulation marker is added in exactly one place.
+// The tools. `defineTool` wraps every handler so that a tool never throws, the first reply ends
+// with the emergency line, and the Simulation marker is added in exactly one place.
 import { internalErrorCode, LIMITS, type ChannelType, type Tool } from '@ghostline/kit';
 import { z } from 'zod';
 import { alertsHandler, nextHandler, shelterHandler } from './alert-handlers.ts';
@@ -51,7 +51,7 @@ function errorText(deps: ToolDeps, channel: ChannelType): string {
 
 /**
  * Wraps a handler. In order: read Simulation, note a first-time number, run the handler, add the
- * first-use line (SMS and web) and the Simulation marker. Any error is logged by code only and
+ * first-use line after the reply (SMS and web) and the Simulation marker. Any error is logged by code only and
  * becomes a short reply that still carries the marker, so a tool never throws into the kit.
  */
 export function defineTool(
@@ -75,9 +75,10 @@ export function defineTool(
         const now = deps.clock.now();
         sim = await loadSim(deps, input.phoneNumber, now);
         const first = await markSeen(deps, input.phoneNumber);
-        const prefix =
+        // After the reply, never before it: an alert must lead with the action (emergency copy rule).
+        const suffix =
           first && channel !== 'ussd' && opts.noPrefix !== true
-            ? `${fill(copy.firstUse, { emergency: emergencyNumber })}\n`
+            ? `\n${fill(copy.firstUse, { emergency: emergencyNumber })}`
             : '';
         const out: Reply = await handler({
           phone: input.phoneNumber,
@@ -85,11 +86,11 @@ export function defineTool(
           text: input.text,
           sim,
           now,
-          prefix,
+          suffix,
         });
         const text = typeof out === 'string' ? out : out.text;
         const marker = typeof out === 'string' ? sim : out.marker;
-        return withMarker(`${prefix}${text}`, marker, channel, copy);
+        return withMarker(`${text}${suffix}`, marker, channel, copy);
       } catch (err) {
         try {
           deps.logger.error({ error: internalErrorCode(err) });

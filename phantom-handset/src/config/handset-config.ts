@@ -236,10 +236,10 @@ export const handsetConfig = {
     {
       id: 'blackout-line',
       name: 'Blackout Line',
-      // placeholder, confirm with the app specs
+      // Demo code for the handset, not a registered telco code (blackout-line spec, requirement 1.7)
       ussdCode: '*385#',
       ussdOpenText: 'MENU',
-      // placeholder, confirm with the app specs
+      // Demo short code for the handset, not a registered telco short code (blackout-line spec, requirement 1.7)
       smsShortCode: '38500',
       tagline: 'Official alerts, shelters and I\'m OK check-ins.',
       helloSms: 'ALERTS',

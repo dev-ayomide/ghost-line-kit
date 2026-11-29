@@ -15,10 +15,11 @@ import {
   ToolRegistry,
   createLogger,
 } from '@ghostline/kit';
-import type { Clock, LlmProvider, Store, TraceEvent } from '@ghostline/kit';
+import type { ChannelAdapter, Clock, LlmProvider, Store, TraceEvent } from '@ghostline/kit';
 import type { HandsetTraceEvent } from '../shared/api.js';
 import { getApps } from './apps.js';
 import type { HandlerApp, HandlerDeps } from './handler.js';
+import { RecordingSms } from './recording-sms.js';
 import { KeywordLlmProvider } from './stand-in.js';
 
 /** True for 127.0.0.1, ::1 and localhost. An unset or empty host means the default (loopback). */
@@ -32,6 +33,8 @@ export function isLoopbackHost(host: string | undefined): boolean {
 export interface SharedDeps {
   store?: Store;
   clock?: Clock;
+  /** Where Blackout Line's family messages go. Default: a RecordingSms, which sends nothing. */
+  sms?: ChannelAdapter;
 }
 export function createDeps(env: Record<string, string | undefined>, shared: SharedDeps = {}): HandlerDeps {
   let store: Store;
@@ -59,8 +62,9 @@ export function createDeps(env: Record<string, string | undefined>, shared: Shar
   };
 
   const apps = new Map<string, HandlerApp>();
-  for (const app of getApps({ store, clock })) {
-    const tools = new ToolRegistry();
+  const sms: ChannelAdapter = shared.sms ?? new RecordingSms();
+  for (const app of getApps({ store, clock, sms })) {
+    const tools = new ToolRegistry(app.errorCopy ? { errorCopy: app.errorCopy } : {});
     app.tools.forEach((t) => tools.register(t));
     const agent = new Agent({ llm: app.llm ?? llm, tools, intentNames: app.intentNames });
     const processor = new MessageProcessor({
@@ -71,6 +75,7 @@ export function createDeps(env: Record<string, string | undefined>, shared: Shar
       rateLimiter,
       logger,
       ...(app.nextStep ? { nextStep: app.nextStep } : {}),
+      ...(app.errorCopy ? { errorCopy: app.errorCopy } : {}),
       ...(app.copy ? { copy: app.copy } : {}),
       ...(app.buildToolCall ? { buildToolCall: app.buildToolCall } : {}),
       ...(app.renderOutput ? { renderOutput: app.renderOutput } : {}),

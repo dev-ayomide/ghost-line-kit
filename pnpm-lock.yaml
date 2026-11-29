@@ -215,6 +215,9 @@ importers:
 
   phantom-handset:
     dependencies:
+      '@ghostline/blackout-line':
+        specifier: workspace:*
+        version: link:../apps/blackout-line
       '@ghostline/oja-ghost':
         specifier: workspace:*
         version: link:../apps/oja-ghost

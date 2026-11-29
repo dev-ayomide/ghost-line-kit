@@ -245,3 +245,10 @@ Every action Claude Code takes: date, what, why, files.
 - Asked Kiro (same chat) to run group 13 (handset errorCopy field, swap in the real Blackout Line with the handset's shared store and clock, a recording `ChannelAdapter` as `sms` so nothing is ever sent, compile-time check, walkthrough, scripted replay comparison), then 15.1 (README: fixtures are labelled and fictional unless a production `fetchAlerts` is injected; the at-least-once check-in limit), plus the per-visitor fake sender number from `docs/HANDOFF-TO-KIRO.md`. Kiro writes the code.
 - Closed the `.env` editor tab in Kiro, which had shown the sandbox API key on screen.
 - Files: `docs/claude-code-log.md`.
+
+## 2026-11-29: Verified Blackout Line group 13 and 15.1, and the per-visitor handset number, built by Kiro
+- `pnpm test` (`FC_NUM_RUNS=1000`): 61 files, 715 tests pass (up from 692); typecheck clean; `pnpm build` OK.
+- Reviewed the `apps.ts` diff: `getApps` now creates both real apps with the handset's shared store and clock; Blackout Line gets a recording `sms` adapter (`phantom-handset/server/recording-sms.ts`) that sends nothing; the Blackout Line stand-in is no longer used. New `phantom-handset/src/state/visitor.ts` gives each browser its own fake sender number.
+- Live check through the standalone server (memory store): MENU shows the emergency line; ZIP 77002 returns two DEMO alerts (action first, "Source: DEMO data, not live NWS.", official line); 80202 returns no alerts with the not-a-guarantee wording; SHELTER from a far ZIP says no demo shelter is near, labelled; FAMILY ADD sends an invitation only; OK before anyone confirmed says nobody was sent. A burst of about 9 messages in one second got empty replies from the kit's inbound rate limit; spaced messages work. Wrote that to `docs/HANDOFF-TO-KIRO.md` (the web handset should show a short message instead of silence).
+- Not verified here: the per-visitor number in a real browser, and the Blackout Line UI on the handset. To check after redeploy.
+- Files by Kiro: `phantom-handset/*`, `apps/blackout-line/src/{alert-handlers,context,tools}.ts`, `README.md`, `.kiro/specs/blackout-line/tasks.md`, `pnpm-lock.yaml`.

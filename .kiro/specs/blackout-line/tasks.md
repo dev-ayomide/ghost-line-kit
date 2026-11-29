@@ -13,7 +13,7 @@ Required tests: **P1**, **P2**, **P3** (User-Agent), **P4** (Simulation marker),
 
 The app imports only from `@ghostline/kit`, `zod` and relative files. `zod` for `apps/blackout-line` is recorded in `.kiro/steering/tech.md` (2026-11-21). No other dependency is added. The app reads no environment variable. No test calls a network. No task edits `docs/kiro-log.md`.
 
-**Status:** tasks 1.1 to 12.1 are done. The starred tasks skipped so far are 3.2, 4.3, 6.5, 7.3, 8.4, 9.5, 10.2 and 11.2. Group 13 (the handset swap) has not been started. Task 4.1 was unblocked by the owner's answer (option 2, see the end of this file).
+**Status:** tasks 1.1 to 12.1 are done. The starred tasks skipped so far are 3.2, 4.3, 6.5, 7.3, 8.4, 9.5, 10.2 and 11.2. Group 13 (the handset swap) and 15.1 (README) are done. The optional group 14 was not started. Task 4.1 was unblocked by the owner's answer (option 2, see the end of this file).
 
 Run each test file with `pnpm vitest run <path>`. Property tests are named `*.pbt.test.ts`, so `pnpm test:pbt` finds them.
 
@@ -220,20 +220,20 @@ Both amendments are approved (2026-11-21). Each needs a kit test and must not ch
 
 This group is separate so the app can be reviewed before the handset changes. It adds a workspace dependency on the app's own package (no external package), as was done for Oja Ghost.
 
-- [ ] 13.1 Add the optional `errorCopy` field (K2)
+- [x] 13.1 Add the optional `errorCopy` field (K2)
   - In `phantom-handset/server/apps.ts` add `errorCopy?: ErrorCopy` to `HandsetApp`. In `phantom-handset/server/wire.ts` pass it to `new ToolRegistry({ errorCopy: ... })` (the registry part) and to `MessageProcessor` (the processor part), only when the app sets it. The stand-in and Oja Ghost apps do not set it, so nothing changes for them
   - Run the existing phantom-handset tests. They pass unchanged
   - _Requirements: blackout-line 10.8; design K2_
-- [ ] 13.2 Swap the stand-in for the real app
+- [x] 13.2 Swap the stand-in for the real app
   - Add `@ghostline/blackout-line` as a workspace dependency of `phantom-handset`. Change `getApps()` to return `[createOjaGhost({ store, clock }), createBlackoutLine({ store, clock, sms })]`, where `sms` is a small recording `ChannelAdapter` in `phantom-handset/server` that keeps messages in memory and sends nothing. No `fetchAlerts` is passed, so the app runs in Demo_Mode and every alert reply says `DEMO`. Remove the Blackout Line stand-in from the list
   - Update the two "placeholder, confirm with the app specs" comments in `handset-config.ts` for `*385#` and `38500`. Do not change the values
   - Showing messages sent to family numbers in the handset, and replying `YES` from a second demo number, are out of scope (decision D6c). The recording adapter only makes them testable
   - _Requirements: blackout-line 1.3, 1.5, 3.1, 3.4; decision D6b_
-- [ ] 13.3 Add the compile-time check and a handler walkthrough
+- [x] 13.3 Add the compile-time check and a handler walkthrough
   - In `phantom-handset/test`, assert at compile time that `createBlackoutLine()` is assignable to `HandsetApp`
   - A handler test with the real wiring: dial `*385#` with `MENU` (the root screen is at most 140 characters and names `1 Alerts`), SMS a demo ZIP (the reply starts with the action, contains `DEMO` and the Official_Line), `SHELTER` (contains `DEMO shelter list`), `SIMULATE` then `OK` (every reply starts with `SIMULATION ONLY` and the recording adapter has no messages)
   - _Requirements: blackout-line 1.3, 3.4, 8.3, 10.2_
-- [ ] 13.4 Compare the scripted replay fixture
+- [x] 13.4 Compare the scripted replay fixture
   - Read `phantom-handset/src/fixtures/blackout-line-demo.json` and compare it with the live replies. Do not edit it. If it shows text the live app no longer sends (for example an alert that is not marked as demo), list the differences in your report and let the owner decide, because the fixture is the scripted video material
   - _Requirements: blackout-line 3.4_
 
@@ -248,7 +248,7 @@ This group is separate so the app can be reviewed before the handset changes. It
 
 ### 15. README notes and final checks
 
-- [ ] 15.1 Final checks and notes
+- [x] 15.1 Final checks and notes
   - Run `pnpm test`, `pnpm test:pbt` and `pnpm typecheck`
   - Add a short Blackout Line section to the root `README.md`: the codes `*385#` and `38500`, the commands (ZIP, `ALERTS`, `NEXT`, `SHELTER`, `OK`, `HELP`, `FAMILY`, `SIMULATE`, `MENU`), "not a replacement for emergency services", "demo data, not live alerts" in demo mode, the demo ZIP coverage limit, the family consent rules (opt-in by `YES`, `NO` blocks, caps), the at-least-once limit for check-ins (a crash between a send and its record can repeat one message to one member), and that Simulation is marked in every reply. Do not claim a line count
   - Do not edit `docs/kiro-log.md`. It only takes entries the owner dictates

@@ -64,7 +64,7 @@ async function respond(deps: ToolDeps, ctx: HandlerCtx, zip: string, offset: num
   const page = res.alerts.slice(offset);
   if (page.length === 0) return fill(copy.alertsNoMore, official(deps));
 
-  const reserve = markerReserve(ctx.sim, ctx.channel, copy) + ctx.prefix.length + (ageText !== '' && !ussd ? ageText.length + 1 : 0);
+  const reserve = markerReserve(ctx.sim, ctx.channel, copy) + ctx.suffix.length + (ageText !== '' && !ussd ? ageText.length + 1 : 0);
   const opts: RenderOpts = {
     replyBudget:
       LIMITS.reply.maxPreferredSegments * LIMITS.sms.gsm7.concatSegment - 1 - LIMITS.reply.nextStepMaxLength,
@@ -73,7 +73,7 @@ async function respond(deps: ToolDeps, ctx: HandlerCtx, zip: string, offset: num
     trailer: (n) => fill(copy.alertsMore, { n }),
     nextStep: config.nextStep,
     reserve,
-    wrap: (t) => withMarker(`${ctx.prefix}${t}${ageText === '' ? '' : `\n${ageText}`}`, ctx.sim, ctx.channel, copy),
+    wrap: (t) => withMarker(`${t}${ageText === '' ? '' : `\n${ageText}`}${ctx.suffix}`, ctx.sim, ctx.channel, copy),
     ussdScreen: LIMITS.ussd.screenSoftTarget,
     // On USSD the age takes the hint's place: it must be stated, the hint is optional.
     ussdHint: ageText !== '' ? ageText : ctx.sim ? '' : copy.ussdHint,
