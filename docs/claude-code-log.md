@@ -257,3 +257,9 @@ Every action Claude Code takes: date, what, why, files.
 - Ran `infra/deploy.sh` again from the verified tree (commit `59f0583`). `https://d80movkh888as.cloudfront.net/` returns the page (200) and `/api/web/blackout-line` with ZIP 77002 returns the DEMO flash-flood and heat-advisory alerts (action first, "Source: DEMO data, not live NWS", first-use emergency line). `/api/config` responds.
 - Found: with per-visitor numbers, the sample debt book (Bola) exists only for the built-in number, so a live visitor asking "how much does bola owe" gets "not in your book yet". Prices are shared and fine. Wrote the handoff for Kiro in `docs/HANDOFF-TO-KIRO.md`.
 - Files: `docs/HANDOFF-TO-KIRO.md`, `docs/claude-code-log.md`.
+
+## 2026-11-29: Asked Kiro for hooks and custom agents; answered its fixture question
+- Answered Kiro's open decision on the scripted Blackout Line fixture (13.4): re-record it from the real live replies, keep it deterministic and labelled DEMO, add a drift test.
+- Asked Kiro (same chat) to create four agent hooks in `.kiro/hooks` (PBT on save in `kit/src/format/**`; app import-boundary check for `apps/**`; spec change appends a one-line factual summary to `docs/kiro-log.md`; fixture check or regeneration for `phantom-handset/src/fixtures/**`) and two custom agents in `.kiro/agents` (USSD Menu Designer, Spec Auditor), then run the Spec Auditor once on blackout-line and report without changing specs. Hooks must be small and safe (no network, no deleting, no editing outside the stated target).
+- Flag for the owner: hook (c) lets Kiro write to `docs/kiro-log.md`. Its entries are Kiro's own factual one-liners; the owner's own-words entries should be kept separate and labelled so the log stays honest about who wrote what.
+- Files: `docs/claude-code-log.md`. Kiro writes the hooks and agents.
