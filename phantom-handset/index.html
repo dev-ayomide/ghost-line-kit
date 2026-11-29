@@ -8,6 +8,8 @@
       name="description"
       content="Ghost Line Kit: any phone, any outage, no one left behind. Try SMS and USSD AI agents on a feature phone emulator. Demo only: no SIM, no real telco."
     />
+    <!-- The LCD font loads at once, so the phone text does not jump when it arrives. Same origin, no network font. -->
+    <link rel="preload" href="/src/assets/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <title>Ghost Line Kit: Phantom Handset demo</title>
   </head>
   <body>

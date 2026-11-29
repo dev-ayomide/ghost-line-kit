@@ -1,0 +1,5 @@
+{
+  "note": "Gzip bytes of dist/assets measured with scripts/check-budget.mjs before the handset-polish work (commit 32b9be9). The limit is the baseline plus marginPercent.",
+  "baseline": { "jsGzipBytes": 93328, "cssGzipBytes": 6146 },
+  "marginPercent": 15
+}

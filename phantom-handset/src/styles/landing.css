@@ -413,3 +413,100 @@
     padding-inline: 0.5rem;
   }
 }
+
+/* ---------- hero demo ---------- */
+.hero__content--split {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+@media (min-width: 56rem) {
+  .hero__content--split {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+}
+.hero-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  /* Fixed height, so the page does not move when the screen text changes. */
+  min-height: 22rem;
+}
+.hero-demo__label {
+  margin: 0;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.3rem;
+  color: var(--accent);
+  font: 700 0.8125rem var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hero-demo__screen {
+  font-size: 13px;
+  width: 19em;
+  max-width: 100%;
+  min-height: 17em;
+}
+.hero-demo__static {
+  min-height: 17em;
+  padding: 1em;
+  border-radius: 1.2em;
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+  font: 1.35em/1.2 var(--font-lcd);
+}
+.hero-demo__static p {
+  margin: 0 0 0.4em;
+}
+.hero-demo__reply {
+  white-space: pre-wrap;
+}
+.hero-demo__toggle {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.2rem;
+  background: var(--key-face);
+  color: var(--key-label);
+  border: 2px solid var(--key-border);
+  border-radius: 0.5rem;
+  font: 600 0.9375rem var(--font-ui);
+  cursor: pointer;
+}
+.hero-demo__toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- how it was built ---------- */
+.built {
+  max-width: 62rem;
+  margin: 3rem auto 0;
+  padding: 1.5rem 1rem;
+  min-height: 11rem;
+}
+.built__numbers,
+.built__links {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+.built__value {
+  font: 800 2rem var(--font-ui);
+  color: var(--accent);
+}
+.built__label {
+  color: var(--text);
+}
+.built__note {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.built__links a {
+  display: inline-block;
+  padding: 0.5rem 0;
+}

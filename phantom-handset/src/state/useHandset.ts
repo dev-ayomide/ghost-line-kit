@@ -154,18 +154,27 @@ export interface UseHandset {
 const now = (): number => performance.now();
 const reducer = (s: HandsetState, a: HandsetAction): HandsetState => reduce(s, a, handsetConfig);
 
-export function useHandset(): UseHandset {
+export interface UseHandsetOptions {
+  /**
+   * A handset that only replays fixtures: scripted from the start, the URL is not read, the
+   * visitor number is not touched and nothing goes over the network. The landing hero uses it.
+   */
+  scripted?: boolean;
+}
+export function useHandset(options: UseHandsetOptions = {}): UseHandset {
   const [boot] = useState(() => {
     const search = typeof window === 'undefined' ? '' : window.location.search;
     const hash = typeof window === 'undefined' ? '' : window.location.hash;
-    const opts = readUrlOptions(search);
+    const opts: UrlOptions = options.scripted ? { mode: 'scripted', splitView: false } : readUrlOptions(search);
     const loaded = loadFixtures();
     return {
       fixtures: loaded.fixtures,
-      token: readTokenFromHash(hash),
+      token: options.scripted ? undefined : readTokenFromHash(hash),
       initial: initialState(handsetConfig, { ...opts, fixtureErrors: loaded.errors }),
       // This browser's own fake number. Live mode sends it, so visitors do not share a book.
-      visitor: loadVisitorNumber(browserStorage(), cryptoDigit, handsetConfig.fakeFrom),
+      visitor: options.scripted
+        ? handsetConfig.fakeFrom
+        : loadVisitorNumber(browserStorage(), cryptoDigit, handsetConfig.fakeFrom),
     };
   });
 

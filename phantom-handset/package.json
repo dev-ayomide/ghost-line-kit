@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "stats": "node scripts/write-stats.mjs",
+    "budget": "node scripts/check-budget.mjs",
     "dev": "node scripts/write-stats.mjs && vite",
     "build": "node scripts/write-stats.mjs && tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
+    "typecheck": "node scripts/write-stats.mjs && tsc -p tsconfig.json && tsc -p tsconfig.server.json",
     "serve": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js"
   },
   "dependencies": {

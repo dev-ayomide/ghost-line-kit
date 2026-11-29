@@ -1,7 +1,13 @@
+import { useMemo } from 'react';
 import { handsetConfig } from '../config/handset-config';
+import { useAutoplay } from '../state/useAutoplay';
+import { useHandset } from '../state/useHandset';
 import { useReducedMotion } from '../state/useReducedMotion';
 import { Stage } from '../ui/Stage';
 import { Graveyard } from './Graveyard';
+import { StatsStrip } from './StatsStrip';
+import { HeroDemo, useHeroDemo } from './HeroDemo';
+import { heroPlan } from './hero';
 
 const { copy } = handsetConfig;
 const land = copy.landing;
@@ -112,8 +118,18 @@ export function Stat() {
 /** The whole first screen: hero, stage on a graveyard ground, why, footer. */
 export function Landing() {
   const reduced = useReducedMotion();
-
+  // The hero has its own scripted handset: no network, and the live phone is never touched.
+  const heroHandset = useHandset({ scripted: true });
+  const plan = useMemo(() => heroPlan(heroHandset.fixtures, land.hero), [heroHandset.fixtures]);
+  const autoplay = useAutoplay({
+    act: heroHandset.act,
+    getState: heroHandset.getState,
+    fixtures: plan ? [plan.fixture] : [],
+    reducedMotion: reduced,
+  });
+  const demo = useHeroDemo(plan, autoplay, reduced);
   const tryIt = (): void => {
+    demo.pause();
     const phone = document.getElementById('phone');
     const stage = document.getElementById('phone-stage');
     stage?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -124,16 +140,19 @@ export function Landing() {
     <div className="landing">
       <header className="hero">
         <Atmosphere />
-        <div className="hero__content">
-          <p className="hero__label">{copy.demoLabel}</p>
-          <h1 className="hero__h1">
-            <span className="hero__title">{land.title}</span>
-            <span className="hero__pitch">{land.pitch}</span>
-          </h1>
-          <p className="hero__sub">{land.subPitch}</p>
-          <button type="button" className="hero__cta" onClick={tryIt}>
-            {land.tryIt}
-          </button>
+        <div className="hero__content hero__content--split">
+          <div className="hero__text">
+            <p className="hero__label">{copy.demoLabel}</p>
+            <h1 className="hero__h1">
+              <span className="hero__title">{land.title}</span>
+              <span className="hero__pitch">{land.pitch}</span>
+            </h1>
+            <p className="hero__sub">{land.subPitch}</p>
+            <button type="button" className="hero__cta" onClick={tryIt}>
+              {land.tryIt}
+            </button>
+          </div>
+          <HeroDemo handset={heroHandset} plan={plan} controller={demo} reducedMotion={reduced} />
         </div>
       </header>
 
@@ -169,6 +188,7 @@ export function Landing() {
             ))}
           </ul>
         </section>
+        <StatsStrip />
       </main>
 
       <footer className="foot">

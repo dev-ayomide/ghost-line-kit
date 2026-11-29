@@ -128,6 +128,19 @@ export interface HandsetConfig {
       pitch: string;
       subPitch: string;
       tryIt: string;
+      hero: {
+        /** The app and fixture steps the hero replays, in order. Replies come from the fixture. */
+        appId: string;
+        steps: readonly { kind: 'ussd' | 'sms'; input: string }[];
+        label: string;
+        play: string;
+        pause: string;
+        replay: string;
+        transcriptLabel: string;
+        /** Placeholders: {input}. */
+        youSent: string;
+        reply: string;
+      };
       stats: {
         text: string;
         ownPercent: number;
@@ -138,6 +151,16 @@ export interface HandsetConfig {
         source: string;
         /** Where a reader can check the numbers. */
         sourceUrl: string;
+      };
+      built: {
+        title: string;
+        specsLabel: string;
+        requirementsLabel: string;
+        testsLabel: string;
+        /** What the numbers are. Placeholder: none. */
+        note: string;
+        linksLabel: string;
+        links: readonly { id: string; label: string; url: string }[];
       };
       graveyardTitle: string;
       graveyardIntro: string;
@@ -399,7 +422,22 @@ export const handsetConfig = {
       title: 'Ghost Line Kit',
       pitch: 'Any phone, any outage, no one left behind',
       subPitch: 'AI agents that answer by SMS and USSD on a $10 feature phone with no internet.',
-      tryIt: 'Try it',
+      tryIt: 'Try it yourself',
+      hero: {
+        appId: 'oja-ghost',
+        steps: [
+          { kind: 'ussd', input: '*384#' },
+          { kind: 'ussd', input: '1' },
+          { kind: 'ussd', input: '2' },
+        ],
+        label: 'Demo of Oja Ghost on a feature phone',
+        play: 'Play demo',
+        pause: 'Pause demo',
+        replay: 'Replay demo',
+        transcriptLabel: 'Demo conversation',
+        youSent: 'You dial or send:',
+        reply: 'The phone shows:',
+      },
       stats: {
         // Source: ITU Facts and Figures 2023, "Mobile phone ownership". For the Africa region it says
         // 63 per cent of the population own a mobile phone and 37 per cent use the Internet.
@@ -413,6 +451,19 @@ export const handsetConfig = {
         sourceLabel: 'Source',
         source: 'ITU 2023',
         sourceUrl: 'https://www.itu.int/itu-d/reports/statistics/2023/10/10/ff23-mobile-phone-ownership/',
+      },
+      built: {
+        title: 'How it was built',
+        specsLabel: 'specs',
+        requirementsLabel: 'requirements',
+        testsLabel: 'test cases declared in the repo',
+        note: 'Counted from the repository files when this page was built.',
+        linksLabel: 'How it was built: links',
+        links: [
+          { id: 'specs', label: 'Read the specs', url: `${REPO_URL}/tree/main/.kiro/specs` },
+          { id: 'writeup', label: 'Read the write-up', url: `${REPO_URL}/blob/main/docs/submission/kiro-writeup.md` },
+          { id: 'repo', label: 'See the repository', url: REPO_URL },
+        ],
       },
       graveyardTitle: 'The graveyard of dead phones',
       graveyardIntro: 'Smartphones fall back to plain SMS when the data goes. Try the one phone that never died.',

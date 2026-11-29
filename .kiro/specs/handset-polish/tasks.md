@@ -107,7 +107,7 @@ Tests without a star are **required**. Tasks marked `*` are **optional** example
   - The panel has the new title, shows one label per event and keeps the raw detail
   - _Requirements: 4.1, 4.5, 4.6_
 ### 6. Hero demo
-- [ ] 6.1 Build `src/landing/HeroDemo.tsx`
+- [x] 6.1 Build `src/landing/HeroDemo.tsx`
   - Separate `useAutoplay` and `ScriptedTransport` instance, read-only `Lcd`, plays once, Pause/Play button, hidden transcript, "Try it yourself" button that stops the demo and focuses the live phone (smooth scroll only if motion is allowed). Silent by default. Demo_Label shown. Fixed box size. No render on Fixture failure [Decisions 7 and 8]
   - Under Reduced_Motion: do not start, show the last frame and a Play button
   - _Requirements: 3.1 to 3.10_
@@ -115,25 +115,25 @@ Tests without a star are **required**. Tasks marked `*` are **optional** example
   - With reduced motion set, no timer starts and the last frame shows. Without it, the demo starts and stops on the last frame. Pause works by keyboard. Live phone state is unchanged by the demo. A broken Fixture shows no error
   - _Requirements: 3.1, 3.3, 3.4, 3.5, 3.9, 3.10_
 ### 7. "How it was built" strip
-- [ ] 7.1 Build `src/landing/StatsStrip.tsx` and place it below the three cards
+- [x] 7.1 Build `src/landing/StatsStrip.tsx` and place it below the three cards
   - Read `build-stats.json`. Show the three numbers with what each counts ("test cases declared", and so on). Links: specs folder, write-up, repository, with link text that names the target [Decision 9]. Fixed height
   - _Requirements: 5.1, 5.6, 5.7_
 - [ ]* 7.2 Write an optional component test in `phantom-handset/test/stats-strip.test.tsx`
   - The numbers shown equal the JSON, no number is typed in the component source, and the three links exist
   - _Requirements: 5.1, 5.2, 5.7_
 ### 8. First load and accessibility
-- [ ] 8.1 Measure and set the budget
+- [x] 8.1 Measure and set the budget
   - Run `pnpm --filter phantom-handset build` before and after the work. Record the gzip size of the main JS and CSS. Set the budget as measured size plus 15 percent in a constant, and tell the owner the numbers [Decision 5]
   - Add the font preload, `font-display: swap` and the metric-matched fallback in `index.html` and `tokens.css`
   - _Requirements: 7.1, 7.2, 7.3, 7.4_
-- [ ] 8.2 Run Lighthouse by hand
+- [ ] 8.2 Run Lighthouse by hand (owner: steps are in `docs/lighthouse-handset-polish.md`, not run by Kiro)
   - Run Lighthouse (mobile and desktop) on the built landing page and the phone. The accessibility score must be 95 or higher. Fix any issue in new controls. Record scores, date and the commit in `docs/lighthouse-handset-polish.md`. Do not edit `docs/kiro-log.md`
   - _Requirements: 7.5, 7.6_
 - [ ]* 8.3 Write optional checks in `phantom-handset/test/budget.test.ts` and `a11y-new-controls.test.tsx`
   - Budget: skip when `dist` is absent, otherwise compare sizes with the constant. Controls: every new button, tab and link has an accessible name, and the foreground and background token pairs used by new styles meet 4.5:1 (3:1 for large text and focus rings)
   - _Requirements: 7.1, 7.6_
 ### 9. Final checkpoint
-- [ ] 9.1 Run the checks and report
+- [x] 9.1 Run the checks and report
   - `pnpm test` and `pnpm test:pbt` pass. `pnpm typecheck` passes. `git diff --stat kit/` is empty. No `package.json` gained a dependency. `phantom-handset/src` has no runtime import of `@ghostline/kit`, `node:*` or `@aws-sdk/*` (the `check-app-imports` hook passes). The Demo_Label shows on the landing page, the LCD and the first Oja Ghost reply. Scripted replays still use the built-in number
   - Report to the owner: the budget numbers, the Lighthouse scores, and any decision whose default turned out wrong
   - _Requirements: 6.5, 10.1 to 10.6_
@@ -145,3 +145,11 @@ Where the code differs from `design.md`. None of these changes a requirement.
 - Chips (4.3): chip actions plan through `state/plan-action.ts` (`planFor`), which plans the Call key's request after the reducer has put the chip text on screen. `plan.ts` is unchanged.
 - Chips (4.5): the Chip_Row sits beside the phone and wraps below it on narrow screens, in one flex row (`styles/chips.css`), not at a fixed 900 px breakpoint.
 - Trace labels (5.1): a reasoning title that matches no pattern gets the generic "Working on it", not a shortened copy of the title, so a label can never echo free text. The raw title is in the details.
+
+## Implementation notes (groups 6 to 9, 2026-11-29)
+- Hero (6.1): the demo replays three USSD steps of the Oja Ghost fixture (`*384#`, `1`, `2`), chosen in `copy.landing.hero.steps`. SMS steps were not used because a scripted SMS reply shows only "New message" on the LCD, not the reply text. `useHandset({ scripted: true })` gives the hero its own handset: scripted from the start, no URL read, no visitor number, no network. The existing "Try it" button now reads "Try it yourself" and pauses the demo before it moves focus to the live phone.
+- Reduced motion: the demo does not start. A text frame with the last step and a "Play demo" button show instead. Pressing Play plays it without pauses.
+- Strip (7.1): `pnpm typecheck` in `phantom-handset` also runs the stats script first, because `StatsStrip` imports the generated JSON.
+- Budget (8.1): baseline is the build of commit 32b9be9 (before this spec's code): JS 93,328 B and CSS 6,146 B gzip (Node `zlib` default level). Limits with 15 percent: JS 107,328 B, CSS 7,068 B. Now: JS 96,178 B, CSS 6,613 B. Stored in `phantom-handset/bundle-budget.json`, checked with `pnpm --filter phantom-handset budget` (`scripts/check-budget.mjs`, run after a build). There is no test for it; the starred 8.3 would add one.
+- Fonts (8.1): `VT323` already had `font-display: swap` and a size-adjusted local fallback. The only addition is the preload link in `index.html` (Vite rewrites it to the hashed file in `dist`).
+- 8.2: Kiro did not run Lighthouse. A headless Chrome screenshot of the hero (normal and reduced motion) was taken to check the layout.
