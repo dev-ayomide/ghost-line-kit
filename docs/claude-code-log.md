@@ -252,3 +252,8 @@ Every action Claude Code takes: date, what, why, files.
 - Live check through the standalone server (memory store): MENU shows the emergency line; ZIP 77002 returns two DEMO alerts (action first, "Source: DEMO data, not live NWS.", official line); 80202 returns no alerts with the not-a-guarantee wording; SHELTER from a far ZIP says no demo shelter is near, labelled; FAMILY ADD sends an invitation only; OK before anyone confirmed says nobody was sent. A burst of about 9 messages in one second got empty replies from the kit's inbound rate limit; spaced messages work. Wrote that to `docs/HANDOFF-TO-KIRO.md` (the web handset should show a short message instead of silence).
 - Not verified here: the per-visitor number in a real browser, and the Blackout Line UI on the handset. To check after redeploy.
 - Files by Kiro: `phantom-handset/*`, `apps/blackout-line/src/{alert-handlers,context,tools}.ts`, `README.md`, `.kiro/specs/blackout-line/tasks.md`, `pnpm-lock.yaml`.
+
+## 2026-11-29: Redeployed with both real apps; found demo debt book only seeded for the built-in number
+- Ran `infra/deploy.sh` again from the verified tree (commit `59f0583`). `https://d80movkh888as.cloudfront.net/` returns the page (200) and `/api/web/blackout-line` with ZIP 77002 returns the DEMO flash-flood and heat-advisory alerts (action first, "Source: DEMO data, not live NWS", first-use emergency line). `/api/config` responds.
+- Found: with per-visitor numbers, the sample debt book (Bola) exists only for the built-in number, so a live visitor asking "how much does bola owe" gets "not in your book yet". Prices are shared and fine. Wrote the handoff for Kiro in `docs/HANDOFF-TO-KIRO.md`.
+- Files: `docs/HANDOFF-TO-KIRO.md`, `docs/claude-code-log.md`.
