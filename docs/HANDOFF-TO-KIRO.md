@@ -24,3 +24,13 @@ Audited the live page (landing and handset at 1440x900). The look is already str
 7. **Performance and first load.** Keep the JS bundle small, make sure fonts do not cause layout shift, and check Lighthouse accessibility is 95 or higher.
 
 Acceptance: a first-time visitor can send a message to either app in two clicks, with no typing; all current tests stay green; new tests for the chip send path and the app switcher.
+
+## 2026-11-29: Africa's Talking webhook routes (new small spec: `at-webhooks`; after the Blackout Line swap, before or with `handset-polish`)
+Owner approved using the Africa's Talking **sandbox** (username `sandbox`; the owner puts the sandbox key in `.env` themselves). The kit already has `SmsAdapter` (uses the sandbox URL when the username is `sandbox`), `UssdAdapter` and `verifyWebhookSecret`. The deployed handler only serves the web channel. Please write a short spec and build:
+1. Routes on the existing pure handler: `POST /hook/sms/:appId` and `POST /hook/ussd/:appId`, authenticated by the secret in the query string (`WEBHOOK_SECRET`, constant-time compare, as `tech.md` says), payloads validated with zod, an unknown app gives a short 404, no secret in logs.
+2. SMS: parse with `SmsAdapter.parseWebhook`, run the app's processor, send replies with the adapter's `send`. USSD: parse with `UssdAdapter`, reply in the AT `CON ...` / `END ...` format via `formatResponse`. Each app is reachable with its own codes (`*384#` for Oja Ghost, `*385#` for Blackout Line, placeholders until registered).
+3. Blackout Line's `deps.sms` must be a real `SmsAdapter` in this wiring (family invitations and check-ins), and a recording adapter in the handset.
+4. Everything stays testable without the network: tests use a fake `fetch`; nothing calls Africa's Talking in tests.
+5. Add the new variables to `.env.example` (names only). `infra/lambda.ts` is Claude Code's and will pass the secret through; Kiro does not edit `infra/`.
+6. Safety: the sandbox only reaches AT's simulator, so no real phone is messaged. Keep rate limits and the rule that Oja Ghost reminders go only to the trader.
+Acceptance: curl-style tests for both routes (good secret, bad secret, wrong app, bad payload); a short README section on how to point the AT sandbox callback at the deployed URL.
