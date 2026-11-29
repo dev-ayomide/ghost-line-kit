@@ -275,3 +275,9 @@ Every action Claude Code takes: date, what, why, files.
 ## 2026-11-29: Screen locked while driving Kiro
 - The Mac screen locked while Kiro was still running the Spec Auditor (screen capture failed; the session reported the screen as locked). I cannot enter a password, so I released computer control. I tried to start `caffeinate` to prevent further idle locking; the permission system denied it as a change to the owner's lock behaviour, so I did not do it. Kiro's run state is unknown until the owner unlocks the screen. The owner can change their own lock or sleep settings if they want long unattended runs.
 - Files: `docs/claude-code-log.md`.
+
+## 2026-11-29: Spec Auditor result and follow-up request to Kiro
+- Kiro ran its Spec Auditor on `blackout-line` (read-only, no spec changed) and reported real gaps: three safety-relevant behaviours whose tests were optional and unwritten (7.3 fetch never called in Demo_Mode or Simulation, 8.4 invitations, 10.2 DELETE sweep); two spec and code mismatches (Requirement 6.4 invitation wording, Requirement 3.1 fixtures location); tests named "regression" that came from reasoning, not from fast-check counterexamples; task 13.4 ticked with no written record.
+- Owner direction (via my instruction, as the owner asked me to continue): asked Kiro to promote 7.3, 8.4 and 10.2 to required and write them, align the spec text with the correct behaviour (keeping the code unless it is wrong), rename or reword the "regression" tests honestly so only fast-check finds are described as such, write the 13.4 record, then run everything and stop.
+- Noted: the screen lock ended when the owner unlocked it; I resumed control.
+- Files: `docs/claude-code-log.md`. Kiro edits specs and tests.
