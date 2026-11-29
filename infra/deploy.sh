@@ -43,7 +43,44 @@ aws iam put-role-policy --role-name "$ROLE" --policy-name store-access --policy-
 ROLE_ARN="$(aws iam get-role --role-name "$ROLE" --query Role.Arn --output text)"
 
 echo "== 4/7 lambda $FN"
-ENVV="Variables={HANDSET_STORE=dynamo,DYNAMO_TABLE_NAME=${TABLE},NODE_ENV=production}"
+# Africa's Talking sandbox settings come from the gitignored .env and are never printed.
+# WEBHOOK_SECRET is generated into .env once if it is empty. Only the sandbox username is accepted.
+ENVFILE="$(mktemp)"
+ROOT="$ROOT" TABLE="$TABLE" ENVFILE="$ENVFILE" python3 - <<'PY'
+import json, os, secrets, re
+root = os.environ["ROOT"]
+path = os.path.join(root, ".env")
+vals = {}
+lines = []
+if os.path.exists(path):
+    lines = open(path).read().splitlines()
+    for ln in lines:
+        m = re.match(r"^([A-Z0-9_]+)=(.*)$", ln)
+        if m:
+            vals[m.group(1)] = m.group(2).strip().strip('"').strip("'")
+if os.path.exists(path) and not vals.get("WEBHOOK_SECRET"):
+    new = secrets.token_urlsafe(32)
+    vals["WEBHOOK_SECRET"] = new
+    out, done = [], False
+    for ln in lines:
+        if ln.startswith("WEBHOOK_SECRET="):
+            out.append("WEBHOOK_SECRET=" + new); done = True
+        else:
+            out.append(ln)
+    if not done:
+        out.append("WEBHOOK_SECRET=" + new)
+    open(path, "w").write("\n".join(out) + "\n")
+env = {"HANDSET_STORE": "dynamo", "DYNAMO_TABLE_NAME": os.environ["TABLE"], "NODE_ENV": "production"}
+if vals.get("AT_USERNAME") == "sandbox" and vals.get("AT_API_KEY") and vals.get("WEBHOOK_SECRET"):
+    for k in ("AT_USERNAME", "AT_API_KEY", "AT_SHORTCODE", "WEBHOOK_SECRET", "USSD_CODE_OJA_GHOST", "USSD_CODE_BLACKOUT_LINE"):
+        if vals.get(k):
+            env[k] = vals[k]
+    print("webhook env: sandbox settings found, passing to the function (values not shown)")
+else:
+    print("webhook env: no sandbox key in .env, webhooks stay off")
+json.dump({"Variables": env}, open(os.environ["ENVFILE"], "w"))
+PY
+ENVV="file://${ENVFILE}"
 if aws lambda get-function --function-name "$FN" --region "$REGION" >/dev/null 2>&1; then
   aws lambda update-function-code --function-name "$FN" --region "$REGION" --zip-file "fileb://$ROOT/infra/function.zip" >/dev/null
   aws lambda wait function-updated --function-name "$FN" --region "$REGION"
@@ -128,3 +165,7 @@ DOMAIN="$(aws cloudfront get-distribution --id "$DIST_ID" --query Distribution.D
 echo "== 7/7 done"
 echo "Live URL: https://${DOMAIN}/   (CloudFront may take a few minutes to finish deploying)"
 echo "$DOMAIN" > "$ROOT/infra/.live-domain"
+rm -f "$ENVFILE"
+echo "Africa's Talking callbacks (sandbox). Append ?secret=<WEBHOOK_SECRET from your .env>:"
+echo "  SMS : https://${FN_HOST}/hook/sms/oja-ghost   and   /hook/sms/blackout-line"
+echo "  USSD: https://${FN_HOST}/hook/ussd/oja-ghost  and   /hook/ussd/blackout-line"

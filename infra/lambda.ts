@@ -36,7 +36,8 @@ function parseBody(raw: string | undefined, base64: boolean | undefined): unknow
   try {
     return JSON.parse(text);
   } catch {
-    return undefined;
+    // Africa's Talking posts application/x-www-form-urlencoded. Pass the raw text to the handler.
+    return text;
   }
 }
 
@@ -59,7 +60,9 @@ export async function handler(event: FunctionUrlEvent): Promise<FunctionUrlResul
       headers,
       body: parseBody(event.body, event.isBase64Encoded),
     });
-    return { statusCode: res.status, headers: res.headers, body: res.body === undefined ? '' : JSON.stringify(res.body) };
+    // A string body (the USSD `CON ...` / `END ...` text) goes out as is; anything else is JSON.
+    const body = res.body === undefined ? '' : typeof res.body === 'string' ? res.body : JSON.stringify(res.body);
+    return { statusCode: res.status, headers: res.headers, body };
   } catch {
     return {
       statusCode: 500,

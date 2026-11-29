@@ -325,3 +325,8 @@ Every action Claude Code takes: date, what, why, files.
 - The `at-webhooks` spec (13 requirements, 6 properties, 9 task groups) was already written by Kiro (hook logged it). I read design.md: no new dependency (pure handler kept, no Hono), sandbox-only guard (503 when `AT_USERNAME` is not `sandbox`), secret checked before app lookup, USSD `CON`/`END` replies.
 - Typed the owner's approval of all six default decisions into Kiro and told it to run groups 1 to 9 (no edits to `infra/` or `kit`).
 - Claude Code owes (design.md "Request for Claude Code"): `infra/lambda.ts` must keep non-JSON bodies as text (AT sends form posts), return string bodies unchanged, pass `WEBHOOK_SECRET`/`AT_*` into the function env, and not log the query string. CloudFront must forward the query string for `/hook/*`. Will do after Kiro's batch is verified.
+
+## 2026-11-29: Deployment side of at-webhooks (Claude Code)
+- `infra/lambda.ts`: a body that is not JSON now reaches the handler as text (Africa's Talking posts form bodies), and a string reply body (USSD `CON`/`END`) is returned unchanged. No logging of the query string was added or exists.
+- `infra/deploy.sh`: reads `AT_USERNAME`, `AT_API_KEY`, `AT_SHORTCODE`, `WEBHOOK_SECRET`, `USSD_CODE_*` from the gitignored `.env` and passes them to the function only when the username is `sandbox` and a key is present. If `WEBHOOK_SECRET` is empty it generates one into `.env` (never printed). Callback URLs point at the Lambda Function URL directly, so no CloudFront change and the secret stays out of CDN logs. Prints the URLs without the secret.
+- Not yet run or deployed. Needs Kiro's at-webhooks batch verified first.
