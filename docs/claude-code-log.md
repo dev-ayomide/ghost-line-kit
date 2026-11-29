@@ -271,3 +271,7 @@ Every action Claude Code takes: date, what, why, files.
 - Kiro stalled once on a finished tool call; I pressed Cancel and told it to continue. I allowed five read-only command prompts (a node check of the agent files, a Python audit script written to /tmp, two `sed -n` reads and a git status).
 - Honesty note for the write-up: the spec-log hooks will write Kiro's own one-line summaries to `docs/kiro-log.md` whenever a spec file is saved.
 - Files by Kiro: `.kiro/hooks/*`, `.kiro/agents/*`, `phantom-handset/test/*`, `phantom-handset/src/fixtures/blackout-line-demo.json`, `package.json` script.
+
+## 2026-11-29: Screen locked while driving Kiro
+- The Mac screen locked while Kiro was still running the Spec Auditor (screen capture failed; the session reported the screen as locked). I cannot enter a password, so I released computer control. I tried to start `caffeinate` to prevent further idle locking; the permission system denied it as a change to the owner's lock behaviour, so I did not do it. Kiro's run state is unknown until the owner unlocks the screen. The owner can change their own lock or sleep settings if they want long unattended runs.
+- Files: `docs/claude-code-log.md`.
