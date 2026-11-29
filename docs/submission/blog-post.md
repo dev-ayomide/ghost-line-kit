@@ -41,7 +41,7 @@ You can try it with no SIM: the Phantom Handset is a browser feature phone with 
 
 Every feature went through Kiro's spec mode: requirements, design, then tasks, with a human review between them. The spec stage caught things I would not have noticed in a quick prompt. For example, while designing Blackout Line, Kiro found that the kit could not tell "never messaged us" from "texted STOP", which matters when you invite a family member by SMS. It proposed a small change to the kit and a required test. It also noticed that the kit's built-in "continue" command could split a safety alert and leave the source in a later message, so it replaced it with whole-summary paging.
 
-Steering files in `.kiro/steering/` held the rules that should never be argued twice: emergency copy leads with the action then the source, no jokes and no emoji in alerts, phone numbers are masked in logs, STOP and DELETE are always honoured.
+Steering files in `.kiro/steering/` (written up front in the project handoff, then read by Kiro for every spec) held the rules that should never be argued twice: emergency copy leads with the action then the source, no jokes and no emoji in alerts, phone numbers are masked in logs, STOP and DELETE are always honoured.
 
 The four specs are in the repo under [`.kiro/specs`](https://github.com/dev-ayomide/ghost-line-kit/tree/main/.kiro/specs).
 

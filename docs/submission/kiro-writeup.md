@@ -38,7 +38,7 @@ Honest note on process cost: spec mode is slower than a single prompt. We accept
 
 ## Steering
 
-Five steering files in [`.kiro/steering/`](../../.kiro/steering/): `product.md`, `tech.md`, `structure.md`, `feature-phone-ux.md`, `security.md`. They fix the stack, the approved-dependency list (each approval is dated in `tech.md`), the SMS and USSD limits, the emergency copy rules ("lead with the action, then the source"; no jokes, no emoji) and the privacy rules (mask numbers, no message bodies in logs, STOP and DELETE honoured). One steering change was driven by a real constraint: replies use plain `N1,500` instead of the naira sign so they stay GSM-7 (`feature-phone-ux.md`).
+Five steering files in [`.kiro/steering/`](../../.kiro/steering/): `product.md`, `tech.md`, `structure.md`, `feature-phone-ux.md`, `security.md`. Honest provenance: the first versions were written in the project handoff (by Claude in claude.ai, committed on 2026-11-12 in `d157ed0`) before any Kiro work, not generated inside Kiro. Kiro read them for every spec. Later edits record owner decisions (dated dependency approvals in `tech.md`, the plain-`N` currency rule in `feature-phone-ux.md`) and were made by Claude Code at the owner's direction. They fix the stack, the approved-dependency list (each approval is dated in `tech.md`), the SMS and USSD limits, the emergency copy rules ("lead with the action, then the source"; no jokes, no emoji) and the privacy rules (mask numbers, no message bodies in logs, STOP and DELETE honoured). One steering change was driven by a real constraint: replies use plain `N1,500` instead of the naira sign so they stay GSM-7 (`feature-phone-ux.md`).
 
 ## Property-based testing
 
