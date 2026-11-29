@@ -7,3 +7,6 @@ dist-server/
 .DS_Store
 coverage/
 # NEVER add .kiro here
+infra/dist/
+infra/function.zip
+infra/.live-domain

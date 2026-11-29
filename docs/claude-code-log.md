@@ -204,3 +204,11 @@ Every action Claude Code takes: date, what, why, files.
 - Answered the task 4.1 question with option 2 (data supplied by me from the Census file, see previous entry). Asked Kiro to run 1.1 to 5.4 (kit amendments K1 and K2 with tests, scaffold, config, User-Agent test, text/zip/phone, demo data, NWS parsing and summaries with required property test P1), skip optional tasks, then stop and report. Kiro writes the code.
 - Operational note: the Kiro window was full-screen on its own macOS Space; I switched Spaces with ctrl+left/right (no coordinates needed) to reach it.
 - Files: `docs/claude-code-log.md`.
+
+## 2026-11-29: First AWS deploy of the Phantom Handset (owner approved the spend)
+- Owner approved (question dialog) creating AWS resources in account 297681905226, us-east-1: Lambda with a Function URL, S3 plus CloudFront, DynamoDB on-demand. Expected cost: under about $2 a month. All tagged `project=ghost-line-kit`.
+- I wrote `infra/lambda.ts` (adapts a Lambda Function URL event to Kiro's pure `createHandler`; no handler logic changed), `phantom-handset/vite.lambda.config.ts` (bundles it, Node 22), `infra/deploy.sh` (idempotent AWS CLI script: build, DynamoDB table, IAM role scoped to that table, Lambda, S3 with CloudFront origin access control, CloudFront with `/api/*` to the Function URL) and `infra/teardown.sh`. No new dependency (AWS CLI and existing vite). Build output (`infra/dist`, `infra/function.zip`) is gitignored.
+- Fixed one script bug on the way (`--distribution-config-with-tags`, reusing an existing origin access control on rerun).
+- Result: `https://d80movkh888as.cloudfront.net/` returns the page (200), `/api/health` returns ok, and a POST to `/api/web/oja-ghost` ("how much does bola owe") returns Bola's balance, with state in DynamoDB. This first deploy was built from the working tree while Kiro's Blackout Line batch 1 was in progress (kit amendments partly written), so it must be redeployed after verification.
+- Known risk to hand to Kiro: every visitor uses the same fake number, so judges on the live URL share one debt book. A per-visitor fake number in the handset would fix it (Kiro's code, noted for HANDOFF-TO-KIRO.md).
+- Files: `infra/*`, `phantom-handset/vite.lambda.config.ts`, `.gitignore`, `docs/claude-code-log.md`.
