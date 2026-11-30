@@ -352,3 +352,7 @@ Every action Claude Code takes: date, what, why, files.
 
 ## 2026-11-30: Wrote the owner's `docs/kiro-log.md` entries
 - Owner answered the questions (name, role, difficulty; skipped the question about decisions and gave no personal reason for the idea, only that they want to win). Wrote the daily entries from their answers plus facts from git and the specs. The hook-written lines are kept below. Owner's words used verbatim: role and difficulty sentences. Screenshots are still to be added by the owner. Declined to use an AI-text "humaniser" tool.
+
+## 2026-11-30: Devpost answers, one-take video plan, gallery images
+- Wrote `docs/submission/devpost-form-answers.md` (every field of the Kiroween form; fields only the owner can answer are marked [YOU]), `devpost-about.md` (clean "About the project" from the description) and `video-one-take.md` (three screen clips with the owner's voice, replacing the market-footage plan; ffmpeg is installed so Claude Code can join the clips and add captions).
+- Took three gallery screenshots of the live site through Claude in Chrome (hero, Oja Ghost split view, Blackout Line split view; padded to 3:2) into `docs/submission/gallery/`. Only fictional demo data is on screen. No secrets shown.
