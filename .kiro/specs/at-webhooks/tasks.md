@@ -89,6 +89,8 @@ Stop rule: if any task needs a new dependency, stop and ask first.
 - `hooks.docs.test.ts` (task 7.3) and `hooks.listener.test.ts` (task 5.2) were added as written. The Node listener now passes a non-JSON body as a raw string, so the web route gets a string for such bodies and still answers 400.
 - Not done by Kiro: the `infra/lambda.ts` changes (string body as is, raw text when JSON parse fails, environment variables). Until then the deployed URL answers 400 to real AT form posts.
 
+- 2026-11-30 fix: `hooks.ts` hands the processor `MENU` when the first USSD text is empty (live bug: "did not get that"); chained text like `1*2` still maps to the last choice; tests in `hooks.ussd.pbt.test.ts`.
+
 ## Notes
 
 - Requirements covered by PBT: 2.5 (P1), 4.3 (P2), 5.4 (P3), 6.4 (P4), 9.2 (P5), 11.2 (P6).

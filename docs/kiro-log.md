@@ -12,3 +12,4 @@ One entry per day: date, Kiro feature used, what it did, screenshot path.
 - at-webhooks/requirements.md: created, 13 requirements (hook routes, auth, form body, SMS, USSD, codes, Blackout Line sms, logging, wrappers, offline tests, docs, scope), PBT-marked, test map
 - at-webhooks/design.md: created, architecture, 5 components, error table, 6 properties (P1-P6), request for Claude Code on infra/lambda.ts, 6 decisions for the owner
 - at-webhooks/tasks.md: created, 9 task groups (form parser, hook logic, handler routes, wiring, Node listener, checkpoint, docs, hand-off note, final checkpoint), none ticked
+- at-webhooks/tasks.md: added one note line for the 2026-11-30 fix (empty first USSD text now sends MENU to the processor; tests in hooks.ussd.pbt.test.ts)

@@ -1,13 +1,38 @@
 import fc from 'fast-check';
 import { LIMITS } from '@ghostline/kit';
 import { describe, expect, it } from 'vitest';
-import { SECRET, stubSetup, ussdForm } from './support/hooks-env.ts';
+import { SECRET, realSetup, smsForm, stubSetup, ussdForm } from './support/hooks-env.ts';
 
 const phone = fc.stringMatching(/^\+234[0-9]{10}$/);
 const output = fc.array(
   fc.record({ to: fc.constant('x'), text: fc.string({ maxLength: LIMITS.ussd.screenHardCap + 20 }), endSession: fc.boolean() }),
   { maxLength: 2 },
 );
+
+describe('USSD hook, first dial', () => {
+  // Found on the live Lambda (2026-11-30), not by a property test: an empty first text got "did not get that".
+  it.each(['oja-ghost', 'blackout-line'])('regression: an empty first request opens the menu for %s', async (app) => {
+    const t = realSetup();
+    const res = await t.post(`/hook/ussd/${app}`, ussdForm('+2348012345678', ''));
+    expect(res.status).toBe(200);
+    const body = res.body as string;
+    expect(body).toMatch(/^CON /);
+    expect(body).not.toMatch(/did not get that|Sorry/i);
+    expect(t.calls).toHaveLength(0);
+  });
+  it('hands the processor MENU for empty text, and the last choice for chained text', async () => {
+    const s = stubSetup({ respond: () => [{ to: 'x', text: 'ok' }] });
+    await s.post('ussd', ussdForm('+2348012345678', ''), { secret: SECRET });
+    await s.post('ussd', ussdForm('+2348012345678', '1*2'), { secret: SECRET });
+    await s.post('ussd', ussdForm('+2348012345678', '1'), { secret: SECRET });
+    expect(s.processed.map((p) => p.text)).toEqual(['MENU', '2', '1']);
+  });
+  it('edge case: only USSD is changed, an empty SMS text still goes through as it is', async () => {
+    const s = stubSetup({ respond: () => [] });
+    await s.post('sms', smsForm('+2348012345678', ''), { secret: SECRET });
+    expect(s.processed[0]?.text).toBe('');
+  });
+});
 
 describe('USSD hook', () => {
   it('P4: the body always starts with CON or END, fits the cap, and is plain text', async () => {

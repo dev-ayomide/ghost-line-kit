@@ -74,8 +74,11 @@ export async function handleHook(
     if (!parsed.ok) return jsonError(400, 'INVALID_PAYLOAD', HOOK_COPY.invalid, cors);
 
     messageId = deps.newId();
-    const inbound = { ...parsed.inbound, messageId };
-    log(kind === 'sms' ? 'HOOK_SMS_INBOUND' : 'HOOK_USSD_INBOUND', messageId, inbound.from, inbound.text.length);
+    // A real USSD session starts with empty text (the dial itself). Open the main menu, as the
+    // handset's "Dial" does. Later screens arrive as "1*2"; the adapter already keeps the last choice.
+    const inboundText = kind === 'ussd' && parsed.inbound.text === '' ? 'MENU' : parsed.inbound.text;
+    const inbound = { ...parsed.inbound, text: inboundText, messageId };
+    log(kind === 'sms' ? 'HOOK_SMS_INBOUND' : 'HOOK_USSD_INBOUND', messageId, inbound.from, parsed.inbound.text.length);
     const out = await app.processor.process(inbound);
 
     if (kind === 'sms') {

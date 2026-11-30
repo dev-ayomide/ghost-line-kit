@@ -338,3 +338,7 @@ Every action Claude Code takes: date, what, why, files.
 
 ## 2026-11-30: Verified at-webhooks (built by Kiro)
 - 84 files, 879 tests pass, typecheck clean, build OK. `kit/` and `infra/` untouched by Kiro. Hook routes `/hook/sms/:appId` and `/hook/ussd/:appId` are answered 503 unless `AT_USERNAME` is `sandbox`; secret is checked first; logger calls carry no body or secret. No new dependency.
+
+## 2026-11-30: Deployed at-webhooks; live test found the empty-first-USSD bug; Kiro fixed it
+- Deployed with the sandbox settings from `.env` (values not shown). Live smoke test: bad secret 401, unknown app 404, USSD replies come from the Lambda, web channel still 200. Found that an empty first USSD request gave "did not get that"; wrote the handoff, Kiro fixed `hooks.ts` (empty first text opens `MENU`) with tests. 883 tests pass, typecheck clean. One transient run with 7 hook test files failing to load happened while Kiro was running tests at the same time; it passed on rerun alone and in full.
+- Updated `docs/submission/devpost-description.md` and `kiro-writeup.md` to six specs, 82 requirements, 880+ tests, Crew cut, webhooks built.
