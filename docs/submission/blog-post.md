@@ -29,11 +29,11 @@ It is a small bug. I want to be honest about that, because the useful thing abou
 Ghost Line Kit is a skeleton for AI agents that answer over SMS and USSD, so someone with a $10 phone and no data plan can use them. Two apps sit on top of the same kit, each in its own folder:
 
 - **Oja Ghost** helps a Lagos market trader check prices, keep a debt book and get reminders, in English and Nigerian Pidgin.
-- **Blackout Line** gives weather alerts by ZIP code, the nearest shelter and a family "I'm OK" check-in, with a clearly marked simulation mode. [UPDATE: say whether it uses live National Weather Service data. At the time of writing the app takes the fetch as an injected function and the demo uses fictional fixtures.]
+- **Blackout Line** gives weather alerts by ZIP code, the nearest shelter and a family "I'm OK" check-in, with a clearly marked simulation mode. The demo runs on clearly labelled fictional alert fixtures; it takes the National Weather Service fetch as an injected function and a live fetcher is not wired yet.
 
 Feature phones are unforgiving. A 160-character SMS shrinks to 70 characters the moment one character falls outside the GSM-7 set. So a reply with the naira sign costs more and splits sooner, and we changed the product copy to write `N1,500` instead. A USSD screen is about 140 characters. These limits live in one file (`kit/src/limits.ts`) and the tests read them from there.
 
-You can try it with no SIM: the Phantom Handset is a browser feature phone with a split view that shows the agent's reasoning and tool calls next to the phone. [UPDATE: live URL] https://d80movkh888as.cloudfront.net/
+You can try it with no SIM: the Phantom Handset is a browser feature phone with a split view that shows the agent's reasoning and tool calls next to the phone. https://d80movkh888as.cloudfront.net/
 
 [Screenshot: split view]
 
@@ -43,7 +43,7 @@ Every feature went through Kiro's spec mode: requirements, design, then tasks, w
 
 Steering files in `.kiro/steering/` (written up front in the project handoff, then read by Kiro for every spec) held the rules that should never be argued twice: emergency copy leads with the action then the source, no jokes and no emoji in alerts, phone numbers are masked in logs, STOP and DELETE are always honoured.
 
-The four specs are in the repo under [`.kiro/specs`](https://github.com/dev-ayomide/ghost-line-kit/tree/main/.kiro/specs).
+The six specs are in the repo under [`.kiro/specs`](https://github.com/dev-ayomide/ghost-line-kit/tree/main/.kiro/specs).
 
 A note on how the work was split, because it matters for credibility: Kiro wrote the feature code and the specs. Claude Code set up the repo and CI, wrote the AWS deployment scripts, ran the full test suite and typecheck after every Kiro batch, and kept a log of every action in `docs/claude-code-log.md`. It also operated the Kiro IDE on my computer at my direction. I made the product decisions.
 
@@ -55,6 +55,6 @@ A note on how the work was split, because it matters for credibility: Kiro wrote
 
 ## What is next
 
-Live weather data for Blackout Line, a real phone test through the Africa's Talking sandbox [UPDATE: not done at the time of writing], a native-speaker review of the Pidgin copy, and an operations crew app for deployments [UPDATE: delete if cut].
+Live weather data for Blackout Line, a test on a physical phone (the Africa's Talking sandbox SMS and USSD routes are built and deployed, but the sandbox only reaches its own simulator), a native-speaker review of the Pidgin copy, and an operations crew app, which we planned for Kiro Crew and cut.
 
 Repo (MIT): https://github.com/dev-ayomide/ghost-line-kit
