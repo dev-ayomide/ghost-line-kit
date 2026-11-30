@@ -2,7 +2,19 @@
 
 **Any phone, any outage, no one left behind.** Ghost Line Kit is an open-source skeleton for building AI agents that work over SMS and USSD on any phone, including a $10 feature phone with no internet.
 
-> Kiroween 2026 entry, Skeleton Crew category. Work in progress.
+> Built for **Kiroween 2026**, Skeleton Crew category. MIT licence.
+
+**Try it now, no setup, no SIM:** https://d80movkh888as.cloudfront.net/ (open `/?view=split` to see the agent's reasoning beside the phone).
+
+## What is real and what is demo
+
+- **Real:** the kit (SMS splitting, USSD menus, sessions, STOP and DELETE, rate limits, store, agent core), both apps, the browser handset, the AWS deployment (Lambda, DynamoDB, S3 and CloudFront), and Africa's Talking **sandbox** SMS and USSD routes that are tested offline.
+- **Demo, and labelled as demo on screen:** all seed data (prices, debts, shelters), and Blackout Line's alerts, which run on fictional fixtures. No real weather feed is wired and no real phone is messaged.
+- **Not done:** a run on a physical phone, a production weather fetcher, the Night Shift Kiro Crew app (cut; `crew-app/night-shift/` is a placeholder).
+
+## Built with Kiro
+
+Six specs in `.kiro/specs/` (82 requirements), steering in `.kiro/steering/`, seven hook files in `.kiro/hooks/` and two read-only custom agents in `.kiro/agents/`. Kiro wrote the specs and all feature code; Claude Code did setup, CI, deploy scripts, verification and docs, and every step is in `docs/claude-code-log.md`. The honest account is in `docs/submission/kiro-writeup.md`.
 
 ## Structure
 
@@ -11,9 +23,10 @@
 kit/                   @ghostline/kit: the skeleton (channels, sessions, formatting, agent core, store)
 apps/oja-ghost/        App 1: Lagos market trader assistant
 apps/blackout-line/    App 2: global disaster-mode line
-phantom-handset/       browser feature-phone emulator (try everything here, no SIM needed)
-crew-app/night-shift/  Kiro Crew app that runs operations
-docs/                  plan, logs, write-up drafts
+phantom-handset/       browser feature-phone emulator and the API (try everything here, no SIM needed)
+infra/                 AWS deploy and teardown scripts, Lambda entry
+crew-app/night-shift/  placeholder only (not built)
+docs/                  plan, logs, submission drafts
 ```
 
 ## How to run
