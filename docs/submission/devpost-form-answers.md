@@ -45,10 +45,10 @@ Written by Claude Code, 2026-11-30 against the Devpost form for Kiroween 2026. C
 - **Which bonus prizes:**
   - **Social Blitz:** [YOU] only after you post (must start `#KiroweenHackathon26`, own words, link to repo or live URL). Paste the post URL.
   - **Blog Prize:** [YOU] only after you publish `docs/submission/blog-post.md` on DEV (about Kiro, published Oct 30 to Dec 4). Paste the URL.
-  - **Startup:** [YOU] enter only if you really are the founder and will say so. Founder: Ayomide. LinkedIn https://www.linkedin.com/in/taiwoayomide/ . Website https://devayomide.vercel.app/ . Text: `docs/submission/startup.md`.
-  - **Best Student Project (Skeleton Crew):** [YOU] needs LinkedIn, student email, year and degree, school name. LinkedIn is above; the rest only you know.
+  - **Startup:** ENTER (owner chose yes, 2026-11-30). The founder confirmation means you are the founder and will keep building it. Founder: Ayomide. LinkedIn https://www.linkedin.com/in/taiwoayomide/ . Website https://devayomide.vercel.app/ . Text: `docs/submission/startup.md`.
+  - **Best Student Project (Skeleton Crew):** ENTER (owner is a student). Needs: LinkedIn (above), student email, year, degree, school name. [YOU] send me school, degree, year and student email, or type them straight into Devpost.
   - **Best Kiro Crew App:** do not enter.
-- **Registered for Kiroween 2025?** [YOU] answer truthfully. It is checked.
+- **Registered for Kiroween 2025?** No (owner answered 2026-11-30). Do not enter Ghost of Kiroween Past.
 - **Submitter type:** Individual (unless you had a teammate).
 - **Employee of AWS?** No.
 - **Skills and Kiro-again questions:** [YOU] answer honestly. These do not affect scoring.
