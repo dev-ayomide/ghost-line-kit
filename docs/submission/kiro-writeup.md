@@ -15,7 +15,7 @@ Kiro wrote all feature code: the kit (`kit/`), the Phantom Handset (`phantom-han
 - **IDE: used for everything.** All four specs and all feature code were produced in the Kiro IDE (Spec mode, then task execution).
 - **CLI: not used.**
 - **Web: not used.**
-- **Crew: not used yet.** The plan has a "Night Shift" Kiro Crew app in its own repo. [UPDATE: rewrite this line if it gets built, or delete it if it is cut.]
+- **Crew: not used.** The plan had a "Night Shift" Kiro Crew app; we cut it to protect the quality of the two apps. `crew-app/night-shift/` is a placeholder folder and nothing in it runs.
 
 ## Spec-driven development vs vibe coding
 
@@ -27,12 +27,17 @@ Every feature went through requirements, design and tasks, with a human review b
 | [`phantom-handset`](../../.kiro/specs/phantom-handset/requirements.md) | 17 | [design.md](../../.kiro/specs/phantom-handset/design.md) | [tasks.md](../../.kiro/specs/phantom-handset/tasks.md) |
 | [`oja-ghost`](../../.kiro/specs/oja-ghost/requirements.md) | 13 | [design.md](../../.kiro/specs/oja-ghost/design.md) | [tasks.md](../../.kiro/specs/oja-ghost/tasks.md) |
 | [`blackout-line`](../../.kiro/specs/blackout-line/requirements.md) | 11 | [design.md](../../.kiro/specs/blackout-line/design.md) | [tasks.md](../../.kiro/specs/blackout-line/tasks.md) |
+| [`handset-polish`](../../.kiro/specs/handset-polish/requirements.md) | 10 | [design.md](../../.kiro/specs/handset-polish/design.md) | [tasks.md](../../.kiro/specs/handset-polish/tasks.md) |
+| [`at-webhooks`](../../.kiro/specs/at-webhooks/requirements.md) | 13 | [design.md](../../.kiro/specs/at-webhooks/design.md) | [tasks.md](../../.kiro/specs/at-webhooks/tasks.md) |
 
 What the spec process caught that quick prompting would likely have missed, with evidence in the files:
 
 - The kit's `STOP` handling could not tell "never wrote to the line" from "stopped", which matters for invited family members. Kiro found this while writing the Blackout Line design and proposed a kit amendment (K1) with a required test (`kit/test/stop-record.test.ts`). See the "Decisions that need your approval" table in the [blackout-line design](../../.kiro/specs/blackout-line/design.md).
 - Kiro found that the kit's own `MORE` continuation could split an alert summary and push the source into a later message, so the design replaced it with whole-summary paging (change C1 in the same design).
 - Kiro refused to write demo-ZIP coordinates from memory and asked for a verified source (see the question at the end of the blackout-line tasks before the owner answered it).
+
+- While reading the code for `at-webhooks`, Kiro found that the deployed Lambda adapter would turn Africa's Talking's form posts into `undefined` and wrap `CON`/`END` replies in JSON quotes, and wrote that into its design as a request for Claude Code (`infra/lambda.ts`, which Kiro does not edit). It also kept the existing plain handler instead of adding the Hono dependency that `tech.md` names, and asked for approval of that decision.
+- A live test of the deployed routes (by Claude Code) found a bug the offline tests missed: an empty first USSD request got "did not get that" instead of the menu. It went to Kiro as a handoff note (`docs/HANDOFF-TO-KIRO.md`, 2026-11-30) and was fixed there. [UPDATE: confirm once Kiro's fix is verified.]
 
 Honest note on process cost: spec mode is slower than a single prompt. We accepted that because the specs became the tests and the review checklist.
 
@@ -42,7 +47,7 @@ Five steering files in [`.kiro/steering/`](../../.kiro/steering/): `product.md`,
 
 ## Property-based testing
 
-fast-check property tests are part of the specs. There are 20 `*.pbt.test.ts` files across `kit/test`, `apps/oja-ghost/test`, `apps/blackout-line/test` and `phantom-handset/test`, run under `pnpm test:pbt` and in CI with `FC_NUM_RUNS=1000`.
+fast-check property tests are part of the specs. There are 32 `*.pbt.test.ts` files across `kit/test`, `apps/oja-ghost/test`, `apps/blackout-line/test` and `phantom-handset/test`, run under `pnpm test:pbt` and in CI with `FC_NUM_RUNS=1000`.
 
 Examples of the properties: segments never exceed their limit and concatenate back to the original text ([`kit/test/split.pbt.test.ts`](../../kit/test/split.pbt.test.ts)); menus fit the screen budget ([`kit/test/menu.pbt.test.ts`](../../kit/test/menu.pbt.test.ts)); a debt ledger balance equals the sum of its transactions ([`apps/oja-ghost/test/ledger.pbt.test.ts`](../../apps/oja-ghost/test/ledger.pbt.test.ts)); an alert summary never drops its action instruction or its source ([`apps/blackout-line/test/summary.pbt.test.ts`](../../apps/blackout-line/test/summary.pbt.test.ts)).
 
