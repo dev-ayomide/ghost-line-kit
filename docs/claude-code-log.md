@@ -342,3 +342,6 @@ Every action Claude Code takes: date, what, why, files.
 ## 2026-11-30: Deployed at-webhooks; live test found the empty-first-USSD bug; Kiro fixed it
 - Deployed with the sandbox settings from `.env` (values not shown). Live smoke test: bad secret 401, unknown app 404, USSD replies come from the Lambda, web channel still 200. Found that an empty first USSD request gave "did not get that"; wrote the handoff, Kiro fixed `hooks.ts` (empty first text opens `MENU`) with tests. 883 tests pass, typecheck clean. One transient run with 7 hook test files failing to load happened while Kiro was running tests at the same time; it passed on rerun alone and in full.
 - Updated `docs/submission/devpost-description.md` and `kiro-writeup.md` to six specs, 82 requirements, 880+ tests, Crew cut, webhooks built.
+
+## 2026-11-30: README, GitHub About, checklist, live check
+- README now says what is real, demo and not done; GitHub About description, homepage and topics set (owner said to complete the project). Rewrote `docs/SUBMISSION-CHECKLIST.md` with real status (Crew cut, owner items marked). Live URL checked at 375px: no horizontal scroll, hero demo renders. Scanned for secrets in tracked files: none; `.env` untracked.
