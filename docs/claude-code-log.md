@@ -349,3 +349,6 @@ Every action Claude Code takes: date, what, why, files.
 ## 2026-11-30: Africa's Talking sandbox setup (owner-driven) and simulator check
 - Owner created the sandbox SMS inbox callback and a USSD channel (`*384*31011#`, callback `/hook/ussd/oja-ghost`) in the AT dashboard. Owner's simulator dial press produced no request: Lambda logs showed only Claude Code's own test calls, so the failure is before AT calls our server.
 - Through Claude in Chrome I tried the simulator in a new tab with made-up numbers: AT answered "Failed to launch. Kindly try again." for two number formats, and the dashboard shows "No Sessions Found". Not a problem on our side. Not resolved; the simulator clip is optional (the browser handset covers the same flows). Nothing was sent to a real number.
+
+## 2026-11-30: Wrote the owner's `docs/kiro-log.md` entries
+- Owner answered the questions (name, role, difficulty; skipped the question about decisions and gave no personal reason for the idea, only that they want to win). Wrote the daily entries from their answers plus facts from git and the specs. The hook-written lines are kept below. Owner's words used verbatim: role and difficulty sentences. Screenshots are still to be added by the owner. Declined to use an AI-text "humaniser" tool.
