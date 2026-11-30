@@ -114,6 +114,24 @@ Blackout Line works over SMS and USSD on any phone. USSD code `*385#`, short cod
 
 The NWS `User-Agent` is a generic app name with no contact details, by design.
 
+## Africa's Talking sandbox (real SMS and USSD callbacks)
+The handler serves `POST /hook/sms/:appId` and `POST /hook/ussd/:appId`. They work only when `AT_USERNAME=sandbox`, which reaches Africa's Talking's simulator, so no real phone is messaged. A live account is not supported. Otherwise the routes answer 503.
+
+1. In `.env` (or the Lambda environment) set `AT_USERNAME=sandbox`, `AT_API_KEY` (from your sandbox) and `WEBHOOK_SECRET` (a long random value). Never commit them.
+2. In the sandbox dashboard, set these callback URLs. Replace `<host>` with your deployed URL (or a tunnel to `pnpm serve`):
+
+| Where | URL |
+|---|---|
+| SMS inbox callback (Oja Ghost) | `https://<host>/hook/sms/oja-ghost?secret=<WEBHOOK_SECRET>` |
+| SMS inbox callback (Blackout Line) | `https://<host>/hook/sms/blackout-line?secret=<WEBHOOK_SECRET>` |
+| USSD service code `*384#` (placeholder) | `https://<host>/hook/ussd/oja-ghost?secret=<WEBHOOK_SECRET>` |
+| USSD service code `*385#` (placeholder) | `https://<host>/hook/ussd/blackout-line?secret=<WEBHOOK_SECRET>` |
+
+3. Open the sandbox simulator, dial the code or send an SMS, and read the reply.
+4. Try it with curl (the secret below is a placeholder): `curl -X POST 'http://127.0.0.1:8787/hook/ussd/oja-ghost?secret=YOUR_SECRET' -d 'sessionId=s1' -d 'serviceCode=*384#' -d 'phoneNumber=+2348012345678' -d 'text='` returns `CON ...`.
+
+The callback URL contains the secret. Keep the URL private, and make sure any proxy or access log hides the query string. The two codes are placeholders until registered; the URL picks the app, not the code. Rate limits, `STOP` and `DELETE` work as on every channel, and replies go only to the sender.
+
 ## Built with Kiro
 
 TODO: specs, hooks, steering, custom agents, MCP, property-based tests and Kiro Crew, with links.

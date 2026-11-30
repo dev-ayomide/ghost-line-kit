@@ -8,6 +8,8 @@
 import { LIMITS, WebAdapter, verifyWebhookSecret } from '@ghostline/kit';
 import type { InboundMessage, OutboundMessage, SafeLogger } from '@ghostline/kit';
 import type { ApiError, HandsetTraceEvent, SendResponse, ServerConfig } from '../shared/api.js';
+import { handleHook } from './hooks.js';
+import type { HookDeps } from './hooks.js';
 
 export interface HandlerRequest {
   method: string;
@@ -46,6 +48,8 @@ export interface HandlerDeps {
   accessToken?: string | undefined;
   /** If set, CORS headers are added for exactly this origin. */
   allowedOrigin?: string | undefined;
+  /** Africa's Talking hooks. Undefined means the hook routes answer 503. */
+  hooks?: HookDeps | undefined;
 }
 
 const FAKE_FROM_RE = /^\+2340\d{9}$/;
@@ -173,6 +177,18 @@ export function createHandler(deps: HandlerDeps): (req: HandlerRequest) => Promi
           trace: deps.traceEnabled,
         };
         return reply(200, config);
+      }
+      const hook = /^\/hook\/(sms|ussd)\/([^/]+)$/.exec(req.path);
+      if (hook) {
+        if (method !== 'POST') return reply(405, errorBody('METHOD_NOT_ALLOWED', MSG.method));
+        if (!deps.hooks) return reply(503, errorBody('UNAVAILABLE', 'Not available.'));
+        let appId: string;
+        try {
+          appId = decodeURIComponent(hook[2] ?? '');
+        } catch {
+          return reply(404, errorBody('UNKNOWN_APP', MSG.unknownApp));
+        }
+        return await handleHook(hook[1] === 'sms' ? 'sms' : 'ussd', appId, { ...req, method, headers }, deps.hooks, corsHeaders());
       }
       const m = /^\/api\/web\/([^/]+)$/.exec(req.path);
       if (m) {

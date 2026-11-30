@@ -335,3 +335,6 @@ Every action Claude Code takes: date, what, why, files.
 - Kiro had waited overnight on one approval (a python3 file-edit and a README grep, command read in full). Allowed it once, then asked Kiro in chat to use its file-edit tool instead of python or sed shell scripts, since each shell edit waits for a manual approval.
 - Wrote `docs/OWNER-TODO.md`: the owner-only steps in date order up to the Thu Dec 3 submission.
 - Decision: the Night Shift Kiro Crew bonus is cut (never started, Crew never used, first item in the plan's cut order). The write-up and Devpost text must say Crew was not used. No feature code written by Claude Code.
+
+## 2026-11-30: Verified at-webhooks (built by Kiro)
+- 84 files, 879 tests pass, typecheck clean, build OK. `kit/` and `infra/` untouched by Kiro. Hook routes `/hook/sms/:appId` and `/hook/ussd/:appId` are answered 503 unless `AT_USERNAME` is `sandbox`; secret is checked first; logger calls carry no body or secret. No new dependency.

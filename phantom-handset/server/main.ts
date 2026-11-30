@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { createHandler } from './handler.js';
 import { createNodeListener } from './node-listener.js';
-import { createDeps, isLoopbackHost } from './wire.js';
+import { createDeps, isLoopbackHost, ussdCodes } from './wire.js';
 
 /** Loads the repo-root .env into process.env without overriding real variables. */
 function loadDotEnv(): void {
@@ -36,7 +36,14 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
   process.exit(1);
 }
 
-const server = createServer(createNodeListener(createHandler(createDeps(env))));
+const deps = createDeps(env);
+const server = createServer(createNodeListener(createHandler(deps)));
 server.listen(port, host, () => {
   console.log(`phantom-handset listening on http://${host}:${port}`);
+  if (deps.hooks) {
+    const codes = Object.entries(ussdCodes(env)).map(([id, code]) => `${id} ${code}`).join(', ');
+    console.log(`Africa's Talking sandbox hooks on. USSD codes (placeholders): ${codes}`);
+  } else {
+    console.log("Africa's Talking hooks off (set AT_USERNAME=sandbox to turn them on).");
+  }
 });

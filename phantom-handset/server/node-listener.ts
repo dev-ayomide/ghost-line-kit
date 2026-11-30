@@ -50,12 +50,13 @@ function readBody(req: IncomingMessage): Promise<string | null> {
   });
 }
 
-function parseJson(raw: string): unknown {
+/** JSON when it parses; otherwise the raw text (Africa's Talking sends form bodies). */
+function parseBody(raw: string): unknown {
   if (raw.trim() === '') return undefined;
   try {
     return JSON.parse(raw);
   } catch {
-    return undefined;
+    return raw;
   }
 }
 
@@ -75,7 +76,7 @@ export function createNodeListener(handle: Handle): (req: IncomingMessage, res: 
         send(res, 413, { ...JSON_HEADERS, connection: 'close' }, TOO_LARGE);
         return;
       }
-      body = parseJson(raw);
+      body = parseBody(raw);
     }
     const url = new URL(req.url ?? '/', 'http://localhost');
     const query: Record<string, string | undefined> = {};
@@ -88,6 +89,10 @@ export function createNodeListener(handle: Handle): (req: IncomingMessage, res: 
     const out = await handle({ method, path: url.pathname, query, headers, body });
     if (out.body === undefined) {
       send(res, out.status, { ...out.headers }, undefined);
+      return;
+    }
+    if (typeof out.body === 'string') {
+      send(res, out.status, { ...out.headers }, out.body);
       return;
     }
     send(res, out.status, { ...JSON_HEADERS, ...out.headers }, JSON.stringify(out.body));
