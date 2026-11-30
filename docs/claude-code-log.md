@@ -345,3 +345,7 @@ Every action Claude Code takes: date, what, why, files.
 
 ## 2026-11-30: README, GitHub About, checklist, live check
 - README now says what is real, demo and not done; GitHub About description, homepage and topics set (owner said to complete the project). Rewrote `docs/SUBMISSION-CHECKLIST.md` with real status (Crew cut, owner items marked). Live URL checked at 375px: no horizontal scroll, hero demo renders. Scanned for secrets in tracked files: none; `.env` untracked.
+
+## 2026-11-30: Africa's Talking sandbox setup (owner-driven) and simulator check
+- Owner created the sandbox SMS inbox callback and a USSD channel (`*384*31011#`, callback `/hook/ussd/oja-ghost`) in the AT dashboard. Owner's simulator dial press produced no request: Lambda logs showed only Claude Code's own test calls, so the failure is before AT calls our server.
+- Through Claude in Chrome I tried the simulator in a new tab with made-up numbers: AT answered "Failed to launch. Kindly try again." for two number formats, and the dashboard shows "No Sessions Found". Not a problem on our side. Not resolved; the simulator clip is optional (the browser handset covers the same flows). Nothing was sent to a real number.
