@@ -6,8 +6,8 @@ Everything in [BRACKETS] must be filled in by the founder. Claims below are limi
 # Startup: Ghost Line Kit
 
 **Founder:** [YOUR NAME]
-**LinkedIn:** [YOUR LINKEDIN URL]
-**Website:** [YOUR WEBSITE URL, or the live demo https://d80movkh888as.cloudfront.net/ until you have one]
+**LinkedIn:** https://www.linkedin.com/in/taiwoayomide/
+**Website:** https://devayomide.vercel.app/ (live demo: https://d80movkh888as.cloudfront.net/)
 **Repo:** https://github.com/dev-ayomide/ghost-line-kit (MIT)
 
 ## Founder statement
