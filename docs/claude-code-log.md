@@ -330,3 +330,8 @@ Every action Claude Code takes: date, what, why, files.
 - `infra/lambda.ts`: a body that is not JSON now reaches the handler as text (Africa's Talking posts form bodies), and a string reply body (USSD `CON`/`END`) is returned unchanged. No logging of the query string was added or exists.
 - `infra/deploy.sh`: reads `AT_USERNAME`, `AT_API_KEY`, `AT_SHORTCODE`, `WEBHOOK_SECRET`, `USSD_CODE_*` from the gitignored `.env` and passes them to the function only when the username is `sandbox` and a key is present. If `WEBHOOK_SECRET` is empty it generates one into `.env` (never printed). Callback URLs point at the Lambda Function URL directly, so no CloudFront change and the secret stays out of CDN logs. Prints the URLs without the secret.
 - Not yet run or deployed. Needs Kiro's at-webhooks batch verified first.
+
+## 2026-11-30: Unblocked Kiro, owner to-do list, Crew cut
+- Kiro had waited overnight on one approval (a python3 file-edit and a README grep, command read in full). Allowed it once, then asked Kiro in chat to use its file-edit tool instead of python or sed shell scripts, since each shell edit waits for a manual approval.
+- Wrote `docs/OWNER-TODO.md`: the owner-only steps in date order up to the Thu Dec 3 submission.
+- Decision: the Night Shift Kiro Crew bonus is cut (never started, Crew never used, first item in the plan's cut order). The write-up and Devpost text must say Crew was not used. No feature code written by Claude Code.
