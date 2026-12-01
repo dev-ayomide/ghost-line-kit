@@ -1,6 +1,6 @@
 ---
 name: ussd-menu-designer
-description: Turns a feature idea into a USSD menu tree where every screen fits the limits in kit/src/limits.ts (140-character screens, 5 options). Read-only: it designs and counts, it never edits files.
+description: "Turns a feature idea into a USSD menu tree where every screen fits the limits in kit/src/limits.ts (140-character screens, 5 options). Read-only: it designs and counts, it never edits files."
 tools: ["read"]
 permissions:
   rules:

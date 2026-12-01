@@ -1,6 +1,6 @@
 ---
 name: spec-auditor
-description: Audits one spec in .kiro/specs. Checks that every requirement has a task and a test, and that every requirement that asks for a property-based test has a real property. Read-only: it reports, it never edits a spec.
+description: "Audits one spec in .kiro/specs. Checks that every requirement has a task and a test, and that every requirement that asks for a property-based test has a real property. Read-only: it reports, it never edits a spec."
 tools: ["read"]
 permissions:
   rules:
