@@ -68,7 +68,15 @@ if voice:
                                 capture_output=True, text=True).stdout.strip())
     pad = max(0.0, adur - total) + 1.0  # hold the last frame so the last words are not cut
     gain = os.environ.get('VOICE_GAIN_DB', '0')  # raise a quiet recording, for example VOICE_GAIN_DB=30
-    af = f"highpass=f=90,volume={gain}dB,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=11"
+    base = f"volume={gain}dB," if gain != '0' else ''
+    if os.environ.get('VOICE_DENOISE') == '1':
+        # steady fan or air-conditioner rumble: cut the low rumble and close a gentle gate in the pauses
+        base += "highpass=f=130,agate=threshold=0.03:ratio=6:attack=10:release=400:range=0.06,"
+    else:
+        base += "highpass=f=110,"
+    af = base + "alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=9"
+    if os.environ.get('VOICE_OUT_NAME'):
+        final = os.path.join(out, os.environ['VOICE_OUT_NAME'])
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', silent, '-i', vpath,
                     '-filter_complex', f"[0:v]tpad=stop_mode=clone:stop_duration={pad}[v];[1:a]{af}[a]",
                     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',

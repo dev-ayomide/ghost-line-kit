@@ -368,3 +368,7 @@ Every action Claude Code takes: date, what, why, files.
 ## 2026-12-01: Merged the owner's voice into the video
 - Owner recorded `~/Movies/ghostline-clips/ghostline-demo-GUIDE.m4a` (2:52). It was recorded very quietly (mean -60 dB), but it is speech with pauses at the scene boundaries. Built `ghostline-demo-final.mp4` with `build.py`: +32 dB gain, high-pass, limiter, loudness normalisation (mean -21 dB), and a 2.8 s hold on the last frame so the last words are not cut. Total 2:51.8, under the 3:00 limit. I cannot listen to audio, so quality (noise, clarity) is unchecked; the owner should play it before uploading.
 - `build.py` now takes `VOICE_GAIN_DB` for quiet recordings.
+
+## 2026-12-01: Cleaned the second voice recording
+- Owner re-recorded (`~/Downloads/Ede 25.m4a`, 169.9 s, matches the picture). Measured: speech about 15 dB above a steady low-frequency noise (about -37 dB, flat below 1 kHz, like a fan or air conditioner). A spectral denoiser (afftdn) changed nothing measurable; a high-pass plus a gentle noise gate worked best. Built two finals with `build.py`: A (high-pass 130 Hz + gentle gate + loudness -17 LUFS) where pauses drop from about -31 dB to -50 dB with the speech level unchanged, and B (levelled only). Peak -1.2 dBFS, no clipping. I cannot listen to audio, so the owner must pick by ear and check that no word endings are chopped.
+- `build.py`: `VOICE_DENOISE=1` and `VOICE_OUT_NAME` env options.
