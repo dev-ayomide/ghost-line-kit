@@ -1,0 +1,15 @@
+[
+ {"img":"01-hero","cap":"Ghost Line Kit: AI agents for any phone","vo":"Hi, I'm Ayomide. Millions of people only have a basic phone, with no internet. In a storm or a blackout, that includes everyone. Ghost Line Kit lets an AI assistant answer on plain SMS and USSD."},
+ {"img":"02-oja-trace","cap":"Phantom Handset: a feature phone in your browser","vo":"This is the Phantom Handset, a feature phone in your browser. The first app, Oja Ghost, helps market traders in Lagos. On the right, the agent shows in plain words what it is doing."},
+ {"img":"03-oja-price","cap":"Oja Ghost: prices (demo data, labelled)","vo":"I ask the price of rice at Mile 12. The answer says it is demo data, and not from today. The app never pretends."},
+ {"img":"04-oja-debt","cap":"Oja Ghost: debt book","vo":"It also keeps a debt book. I ask how much Bola owes, and it answers. It understands English and Pidgin."},
+ {"img":"05-blackout","cap":"Blackout Line: same kit, second app (demo alerts)","vo":"The second app, Blackout Line, uses the same kit. Send a ZIP code and you get an alert, with what to do. All alerts are demo data, labelled in every reply. Family check-ins only go to people who said yes."},
+ {"img":"06-specs","cap":"Built with Kiro: 6 specs, 82 requirements","vo":"I built this with Kiro in spec mode. Six specs, eighty-two requirements. Each has requirements, a design and tasks, and I reviewed them before any code was written."},
+ {"img":"07-requirements","cap":"Decisions written down before code","vo":"Here is one spec. Decisions are written down first: the app only uses the kit's public API, and tests never touch the network."},
+ {"img":"08-steering","cap":"Steering files: the rules up front","vo":"Steering files set the rules: the stack, SMS and USSD limits, emergency messages lead with the action, and never log a full phone number."},
+ {"img":"09-hooks","cap":"Kiro hooks: checks that run on save","vo":"Seven hook files run checks automatically, like property tests when the formatting code is saved."},
+ {"img":"10-agents","cap":"Two custom agents, both read-only","vo":"Two custom agents, both read-only. The Spec Auditor found three safety behaviours with no tests, and Kiro then wrote them."},
+ {"img":"11-store-test","cap":"fast-check found: [\"a\", [], {\"\": -0}]","vo":"Kiro also wrote property-based tests. Fast-check found a real bug: a negative zero inside an array broke our storage contract. Small, but real, and kept here as a named regression test."},
+ {"img":"12-ci","cap":"880+ tests, CI green on every push","vo":"Over eight hundred tests run on every push."},
+ {"img":"01-hero","cap":"Open source, MIT. Live: d80movkh888as.cloudfront.net","vo":"To be clear: I directed the work and made the decisions. Claude Code did setup, deployment and checking, and typed my prompts into Kiro. Kiro wrote the specs and the code. It is live, open source, MIT licensed. Any phone, any outage, no one left behind."}
+]

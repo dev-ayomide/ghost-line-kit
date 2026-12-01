@@ -16,8 +16,8 @@ Everything else (code, tests, deploy, docs) is being done for you. Live site: ht
 5. **Social post** (10 min): `docs/submission/social-post.md`. Fill `[YOUR OWN WORDS]` with one or two sentences from you. It must start with `#KiroweenHackathon26`.
 6. **Founder details**: LinkedIn URL and website in `docs/submission/startup.md` (use the live URL as the website if you have none).
 
-## Wed Dec 2: film and edit (about 4 hours)
-7. Follow `docs/submission/filming-and-social-guide.md` and the lines in `docs/submission/video-script.md`. Screen recordings first (Shots A to E), then 8 to 10 seconds of a feature phone as a prop, then voiceover in your own words. Max 3:00. No copyrighted music. Upload to YouTube as Public.
+## Wed Dec 2: your voice (about 30 minutes)
+7. The video picture is already built (`~/Movies/ghostline-clips/ghostline-demo-GUIDE.mp4`). Follow `docs/submission/video-one-take.md`: record your voice reading the subtitles in your own words, save `voice.m4a`, tell me, and I merge it. Then upload to YouTube.
 
 ## Thu Dec 3: submit
 8. Publish the blog on DEV from `docs/submission/blog-post.md` (it already says it is for Kiroween 2026). Add your own voice.
