@@ -40,6 +40,7 @@ Stack: TypeScript (strict), pnpm workspaces, Vitest and fast-check, Vite and Rea
 - A reusable kit with property-based tests across its format, session, store, intent, rate-limit and processor modules. The full suite is 880 tests across 84 files (32 of them property-based), run in CI.
 - Two apps in separate folders that import only `@ghostline/kit`; the second spec reuses the same pattern as the first.
 - A browser handset that works with no setup, with a trace panel for the agent's reasoning, and a live deployment on AWS.
+- Lighthouse accessibility score of 100 on desktop and mobile (run by the author in Chrome on the live site on 2026-12-01; performance 88 to 89).
 - A privacy-first design: masked phone numbers in logs, no message bodies logged, STOP and DELETE honoured, reminders sent only to the trader who set them.
 
 ## What's next

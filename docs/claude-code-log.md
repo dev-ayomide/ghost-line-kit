@@ -379,3 +379,6 @@ Every action Claude Code takes: date, what, why, files.
 
 ## 2026-12-01: Devpost project details filled (owner's request)
 - In the owner's Devpost draft I filled and saved "Project details": 17 Built-with tags, links (live demo, GitHub), YouTube demo URL, and uploaded the three gallery images. The About text was already present (I did not change it). Devpost shows 4 of 5 steps done. Not submitted. I did not touch "Additional info" (country, student details, eligibility declarations, bonus prizes): those are the owner's own statements to make.
+
+## 2026-12-01: Lighthouse results recorded
+- Owner ran Lighthouse on the live site: accessibility 100 and performance 89 (desktop), accessibility 100 and performance 88 (second run, believed to be mobile; owner to confirm). Added to `docs/lighthouse-handset-polish.md` and one line to `docs/submission/devpost-about.md` (claims accessibility 100 on desktop and mobile; performance 88 to 89). CLS was not recorded.
