@@ -63,6 +63,14 @@ silent, total = build(False, 'ghostline-demo-silent.mp4')
 build(True, 'ghostline-demo-GUIDE.mp4')
 if voice:
     final = os.path.join(out, 'ghostline-demo-final.mp4')
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', silent, '-i', os.path.expanduser(voice), '-map', '0:v', '-map', '1:a',
-                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-af', 'loudnorm=I=-16:TP=-1.5', '-shortest', final], check=True)
-    print('wrote', final)
+    vpath = os.path.expanduser(voice)
+    adur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', vpath],
+                                capture_output=True, text=True).stdout.strip())
+    pad = max(0.0, adur - total) + 1.0  # hold the last frame so the last words are not cut
+    gain = os.environ.get('VOICE_GAIN_DB', '0')  # raise a quiet recording, for example VOICE_GAIN_DB=30
+    af = f"highpass=f=90,volume={gain}dB,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=11"
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', silent, '-i', vpath,
+                    '-filter_complex', f"[0:v]tpad=stop_mode=clone:stop_duration={pad}[v];[1:a]{af}[a]",
+                    '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
+                    '-c:a', 'aac', '-b:a', '192k', '-shortest', final], check=True)
+    print('wrote', final, f'(voice {adur:.1f}s, picture {total}s + {pad:.1f}s hold)')

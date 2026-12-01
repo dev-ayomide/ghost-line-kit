@@ -364,3 +364,7 @@ Every action Claude Code takes: date, what, why, files.
 
 ## 2026-12-01: Agent front matter fixed by Kiro
 - Sent Kiro the handoff (invalid YAML in the two `.kiro/agents/*.md` descriptions). With full-screen control I allowed Kiro's two file edits once each. Kiro quoted the `description` value in both files (one line each, nothing else changed). Verified with Ruby's YAML parser: both front matters parse and keep their keys (name, description, tools, permissions, resources). Claude Code did not edit the agent files (the permission system blocked that, correctly).
+
+## 2026-12-01: Merged the owner's voice into the video
+- Owner recorded `~/Movies/ghostline-clips/ghostline-demo-GUIDE.m4a` (2:52). It was recorded very quietly (mean -60 dB), but it is speech with pauses at the scene boundaries. Built `ghostline-demo-final.mp4` with `build.py`: +32 dB gain, high-pass, limiter, loudness normalisation (mean -21 dB), and a 2.8 s hold on the last frame so the last words are not cut. Total 2:51.8, under the 3:00 limit. I cannot listen to audio, so quality (noise, clarity) is unchecked; the owner should play it before uploading.
+- `build.py` now takes `VOICE_GAIN_DB` for quiet recordings.
