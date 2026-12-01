@@ -20,7 +20,7 @@ Written by Claude Code, 2026-11-30 against the Devpost form for Kiroween 2026. C
 
 ## Project Media
 - **Image gallery:** upload the screenshots in `docs/submission/gallery/` (I am creating them; 3:2 ratio).
-- **Demo video URL:** [YOU] the YouTube link after you upload (Public or Unlisted).
+- **Demo video URL:** https://youtu.be/v_KLne1gnCM (uploaded 2026-12-01, Unlisted, 2:50, version A of the voice cleanup). Check it in an incognito window before you submit; switch to Public in YouTube Studio if you prefer.
 
 ## Additional info
 - **Sponsor / Special Prizes:** choose **Best Student Project: Skeleton Crew** if you are eligible [YOU: see the student questions below]. You can also tick **Best Startup Project**, **Bonus Blog Prize** and **Social Blitz Prize** if you do those parts. Do **not** choose Best Kiro Crew App (no Crew app exists) or Ghost of Kiroween Past unless you were registered for 2025.
