@@ -10,8 +10,8 @@ const output = fc.array(
 );
 
 describe('USSD hook, first dial', () => {
-  // Found on the live Lambda (2026-11-30), not by a property test: an empty first text got "did not get that".
-  it.each(['oja-ghost', 'blackout-line'])('regression: an empty first request opens the menu for %s', async (app) => {
+  // Edge case, not found by a property test: found on the live Lambda (2026-11-30), where an empty first text got "did not get that".
+  it.each(['oja-ghost', 'blackout-line'])('edge case: an empty first request opens the menu for %s', async (app) => {
     const t = realSetup();
     const res = await t.post(`/hook/ussd/${app}`, ussdForm('+2348012345678', ''));
     expect(res.status).toBe(200);
