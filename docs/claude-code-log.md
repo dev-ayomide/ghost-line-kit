@@ -382,3 +382,6 @@ Every action Claude Code takes: date, what, why, files.
 
 ## 2026-12-01: Lighthouse results recorded
 - Owner ran Lighthouse on the live site: accessibility 100 and performance 89 (desktop), accessibility 100 and performance 88 (second run, believed to be mobile; owner to confirm). Added to `docs/lighthouse-handset-polish.md` and one line to `docs/submission/devpost-about.md` (claims accessibility 100 on desktop and mobile; performance 88 to 89). CLS was not recorded.
+
+## 2026-12-01: Blog published (by owner), Lighthouse table corrected
+- Checked the published DEV post: public, posted Dec 1, tags kiro/kiroween/ai/testing, says it was written for Kiroween 2026, about Kiro. Owner is not doing the social post, so Social Blitz is dropped. Owner confirmed 89 = mobile, 88 = desktop; table fixed.

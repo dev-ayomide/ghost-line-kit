@@ -37,8 +37,8 @@ Status: **not run yet.** The owner runs it by hand and fills in the table below.
 
 | Date | Commit | Device | Accessibility | Performance | CLS | Notes |
 |---|---|---|---|---|---|---|
-| 2026-12-01 | live site (deployed build) | Mobile | 100 | 88 | not recorded | Run by the owner in Chrome Incognito. Reported as the second of two runs; owner to confirm it was the mobile run. |
-| 2026-12-01 | live site (deployed build) | Desktop | 100 | 89 | not recorded | Run by the owner in Chrome Incognito. |
+| 2026-12-01 | live site (deployed build) | Mobile | 100 | 89 | not recorded | Run by the owner in Chrome Incognito (confirmed mobile by the owner). |
+| 2026-12-01 | live site (deployed build) | Desktop | 100 | 88 | not recorded | Run by the owner in Chrome Incognito. |
 | | | Mobile, reduced motion | | | | |
 
 Bundle budget (task 8.1) is checked separately with `pnpm --filter phantom-handset build && pnpm --filter phantom-handset budget`.

@@ -43,8 +43,8 @@ Written by Claude Code, 2026-11-30 against the Devpost form for Kiroween 2026. C
 > No pre-existing code. The project started after Oct 30, 2026 (git history). Standard libraries only (React, Vite, Vitest, fast-check, zod, AWS SDK v3). The product plan and the five steering files were drafted before Kiro was used, in a planning session with Claude (claude.ai), and committed on 2026-11-12; they are not Kiro-generated. Blackout Line's ZIP table uses 33 coordinates from the US Census 2024 gazetteer. All other data is fictional demo data and is labelled as such.
 
 - **Which bonus prizes:**
-  - **Social Blitz:** [YOU] only after you post (must start `#KiroweenHackathon26`, own words, link to repo or live URL). Paste the post URL.
-  - **Blog Prize:** [YOU] only after you publish `docs/submission/blog-post.md` on DEV (about Kiro, published Oct 30 to Dec 4). Paste the URL.
+  - **Social Blitz:** NOT entering (owner chose not to do the social post, 2026-12-01).
+  - **Blog Prize:** ENTER. Published 2026-12-01: https://dev.to/taiwo_ayomide/a-fast-check-counterexample-a-10-phone-and-a-spec-first-build-ghost-line-kit-154d (checked: public, about Kiro, says it was written for Kiroween 2026).
   - **Startup:** ENTER (owner chose yes, 2026-11-30). The founder confirmation means you are the founder and will keep building it. Founder: Ayomide. LinkedIn https://www.linkedin.com/in/taiwoayomide/ . Website https://devayomide.vercel.app/ . Text: `docs/submission/startup.md`.
   - **Best Student Project (Skeleton Crew):** ENTER (owner is a student). Needs: LinkedIn (above), student email, year, degree, school name. [YOU] send me school, degree, year and student email, or type them straight into Devpost.
   - **Best Kiro Crew App:** do not enter.
